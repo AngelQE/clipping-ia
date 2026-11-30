@@ -1,8 +1,9 @@
 import type { Clip, TituloVideo } from './types'
+import { ESTILO_SUB_DEFECTO } from './estiloDefecto'
 
 const titulo = (texto: string): TituloVideo => ({ visible: true, texto, x: 50, y: 16, tamano: 64 })
 
-const clipsBase: Omit<Clip, 'estado'>[] = [
+const clipsBase: Omit<Clip, 'estado' | 'estiloSub' | 'correcciones'>[] = [
   {
     id: 'c1',
     titulo: 'Un tanque se bloquea con basura',
@@ -53,4 +54,9 @@ const clipsBase: Omit<Clip, 'estado'>[] = [
   },
 ]
 
-export const clipsDemo: Clip[] = clipsBase.map((c) => ({ ...c, estado: 'pendiente' as const }))
+export const clipsDemo: Clip[] = clipsBase.map((c) => ({
+  ...c,
+  estado: 'pendiente' as const,
+  estiloSub: ESTILO_SUB_DEFECTO,
+  correcciones: {},
+}))

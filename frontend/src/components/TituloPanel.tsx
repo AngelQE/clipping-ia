@@ -19,7 +19,7 @@ interface CampoProps {
 }
 
 // Se confirma al salir del campo o con Enter, para poder borrar y escribir con calma
-function Campo({ etiqueta, valor, min, max, paso, unidad, onChange }: CampoProps) {
+export function Campo({ etiqueta, valor, min, max, paso, unidad, onChange }: CampoProps) {
   const aplicar = (input: HTMLInputElement) => {
     const n = input.valueAsNumber
     if (Number.isNaN(n)) {

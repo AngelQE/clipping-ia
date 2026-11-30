@@ -3,7 +3,7 @@ from core.pipeline import procesar_video
 
 URL = "https://www.youtube.com/watch?v=Gm5BJ07acMI"   # sin punto ni espacios al final
 
-ruta = descargar(URL)
+ruta = descargar(URL, desde_min=2, hasta_min=5)
 if ruta:
     print("Descargado:", ruta)
     procesar_video(ruta, tipo="auto", duracion="auto")

@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ChangeEvent, ReactNode } from 'react'
 import { Check, RefreshCw, Save, Undo2, Upload, X } from 'lucide-react'
-import { cambiarEstado, cancelarTrabajo, guardarClip, listarClips, listarTrabajos } from './api'
+import { cambiarEstado, cancelarTrabajo, guardarClip, listarClips, listarPalabras, listarTrabajos } from './api'
+import EstiloPanel from './components/EstiloPanel'
+import PalabrasEditor from './components/PalabrasEditor'
 import PreviewStage from './components/PreviewStage'
 import Timeline from './components/Timeline'
 import TituloPanel from './components/TituloPanel'
@@ -9,7 +11,7 @@ import { clipsDemo } from './demo'
 import { clamp } from './lib/num'
 import { formatTime } from './lib/time'
 import { useAncho } from './lib/useAncho'
-import type { Clip, Estado, TituloVideo, Trabajo } from './types'
+import type { Clip, EstiloSub, Estado, Palabra, TituloVideo, Trabajo } from './types'
 
 type Modo = 'cargando' | 'real' | 'demo' | 'error'
 type Filtro = 'todos' | Estado
@@ -23,7 +25,7 @@ const NOMBRE: Record<Filtro, string> = {
   descartado: 'Descartados',
 }
 
-const firma = (c: Clip) => JSON.stringify([c.inicio, c.fin, c.tituloVideo])
+const firma = (c: Clip) => JSON.stringify([c.inicio, c.fin, c.tituloVideo, c.estiloSub, c.correcciones])
 const recortar = (texto: string, max = 40) => (texto.length > max ? `${texto.slice(0, max - 1)}…` : texto)
 const espera = (ms: number) => new Promise((ok) => setTimeout(ok, ms))
 
@@ -74,6 +76,8 @@ export default function App() {
   const [trabajos, setTrabajos] = useState<Record<string, Trabajo>>({}) // regeneraciones en marcha, por clip
   const [cancelando, setCancelando] = useState<Record<string, boolean>>({})
   const [aviso, setAviso] = useState<{ tipo: 'ok' | 'error' | 'info'; texto: string } | null>(null)
+  const [pestana, setPestana] = useState<'titulo' | 'subtitulos'>('titulo')
+  const [palabras, setPalabras] = useState<Record<string, Palabra[]>>({})
 
   const videoRef = useRef<HTMLVideoElement>(null)
   const archivoRef = useRef<HTMLInputElement>(null)
@@ -90,6 +94,11 @@ export default function App() {
         const clip = t.clip
         setClips((prev) => prev.map((c) => (c.id === clip.id ? clip : c)))
         setBase((prev) => ({ ...prev, [clip.id]: clip }))
+        setPalabras((prev) => {
+          const resto = { ...prev }
+          delete resto[clip.id]
+          return resto
+        })
         setAviso({
           tipo: 'ok',
           texto: `«${recortar(clip.titulo)}» ${t.aprobar ? 'regenerado y aprobado' : 'regenerado'}`,
@@ -168,6 +177,15 @@ export default function App() {
     if (sel?.fps) setFps(sel.fps)
   }, [sel?.id, sel?.fps])
 
+
+  useEffect(() => {
+    if (modo !== 'real' || pestana !== 'subtitulos' || !selId || palabras[selId]) return
+    const id = selId
+    listarPalabras(id)
+      .then((lista) => setPalabras((prev) => ({ ...prev, [id]: lista })))
+      .catch(() => {})
+  }, [modo, pestana, selId, palabras])
+
   const actualizarClip = (cambios: Partial<Clip>) => {
     if (!sel) return
     setClips((prev) => prev.map((c) => (c.id === sel.id ? { ...c, ...cambios } : c)))
@@ -177,6 +195,28 @@ export default function App() {
     if (!sel) return
     actualizarClip({ tituloVideo: { ...sel.tituloVideo, ...cambios } })
   }
+
+  const actualizarEstilo = (cambios: Partial<EstiloSub>) => {
+    if (!sel) return
+    actualizarClip({ estiloSub: { ...sel.estiloSub, ...cambios } })
+  }
+
+  const corregirPalabra = (i: number, texto: string | null) => {
+    if (!sel) return
+    const siguiente = { ...sel.correcciones }
+    if (texto === null) delete siguiente[String(i)]
+    else siguiente[String(i)] = texto
+    actualizarClip({ correcciones: siguiente })
+  }
+
+  const irA = (t: number) => {
+    const v = videoRef.current
+    if (v) {
+      v.pause()
+      v.currentTime = t
+    }
+  }
+
 
   const irAlSiguientePendiente = (idActual: string) => {
     const i = clips.findIndex((c) => c.id === idActual)
@@ -672,12 +712,53 @@ export default function App() {
             <>
               <h2 className="text-xs font-medium uppercase tracking-wider text-muted">Por qué se eligió</h2>
               <p className="mb-5 mt-1.5 text-sm leading-relaxed">{sel.razon || 'Sin explicación guardada.'}</p>
-              <TituloPanel
-                titulo={sel.tituloVideo}
-                onChange={actualizarTitulo}
-                zonasSeguras={zonasSeguras}
-                onZonasSeguras={setZonasSeguras}
-              />
+
+              <div role="tablist" aria-label="Ajustes" className="mb-4 grid grid-cols-2 gap-1 rounded-lg bg-bg p-1 text-sm">
+                {(['titulo', 'subtitulos'] as const).map((p) => (
+                  <button
+                    key={p}
+                    type="button"
+                    role="tab"
+                    aria-selected={pestana === p}
+                    onClick={() => setPestana(p)}
+                    className={`press rounded-md px-2 py-1.5 ${
+                      pestana === p ? 'bg-raised text-white' : 'text-muted hover:text-white'
+                    }`}
+                  >
+                    {p === 'titulo' ? 'Título' : 'Subtítulos'}
+                  </button>
+                ))}
+              </div>
+
+              {pestana === 'titulo' ? (
+                <TituloPanel
+                  titulo={sel.tituloVideo}
+                  onChange={actualizarTitulo}
+                  zonasSeguras={zonasSeguras}
+                  onZonasSeguras={setZonasSeguras}
+                />
+              ) : (
+                <>
+                  <EstiloPanel estilo={sel.estiloSub} onChange={actualizarEstilo} />
+                  <h3 className="mb-2 mt-6 text-xs font-medium uppercase tracking-wider text-muted">
+                    Palabras del clip
+                  </h3>
+                  {modo !== 'real' ? (
+                    <p className="text-sm text-muted">Disponible con el servidor conectado.</p>
+                  ) : palabras[sel.id] ? (
+                    <PalabrasEditor
+                      palabras={palabras[sel.id]}
+                      inicio={sel.inicio}
+                      fin={sel.fin}
+                      correcciones={sel.correcciones}
+                      onCorregir={corregirPalabra}
+                      onIrA={irA}
+                    />
+                  ) : (
+                    <p className="text-sm text-muted">Cargando palabras…</p>
+                  )}
+                </>
+              )}
             </>
           )}
         </section>

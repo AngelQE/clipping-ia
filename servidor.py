@@ -15,6 +15,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
 from core.cortador import Cancelado, regenerar_clip
+from core.subtitulos import ESTILO_DEFECTO
 
 CARPETA_SALIDA = "salida"
 
@@ -109,6 +110,7 @@ def _a_clip(clip_id: str, d: dict) -> dict:
         "ventana": ventana,
         "puntaje": d.get("puntaje") or 0,
         "razon": d.get("razon", ""),
+        "estiloSub": {**ESTILO_DEFECTO, **(d.get("estilo_sub") or {})},
         "fps": _fps(d["video"]) if d.get("video") else None,
         "videoUrl": f"/media/fuente/{quote(clip_id)}",
         "tituloVideo": {
@@ -137,7 +139,8 @@ class GuardarEntrada(BaseModel):
     fin: float
     tituloVideo: TituloEntrada
     aprobar: bool = False  # si es True, el clip se aprueba al terminar de regenerarse
-
+    estiloSub: dict | None = None
+    correcciones: dict[str, str] = {}
 
 class EstadoEntrada(BaseModel):
     estado: Literal["pendiente", "aprobado", "descartado"]
@@ -146,7 +149,7 @@ class EstadoEntrada(BaseModel):
 # --- Trabajo en segundo plano -------------------------------------------------------------
 
 
-def _ejecutar(trabajo: Trabajo, ruta: str, datos: GuardarEntrada, titulo) -> None:
+def _ejecutar(trabajo: Trabajo, ruta: str, datos: GuardarEntrada, titulo, estilo, correcciones) -> None:
     """Corre en el hilo de render: regenera el clip y, si se pidió, lo aprueba al terminar."""
     with TRABAJOS_LOCK:
         if trabajo.evento.is_set():  # se canceló mientras esperaba en la cola
@@ -157,7 +160,13 @@ def _ejecutar(trabajo: Trabajo, ruta: str, datos: GuardarEntrada, titulo) -> Non
     try:
         with _candado(trabajo.clip_id):
             ok = regenerar_clip(
-                ruta, inicio=datos.inicio, fin=datos.fin, titulo_en_video=titulo, cancelar=trabajo.evento
+                ruta,
+                correcciones=correcciones or None,
+                estilo_sub=estilo or None,
+                inicio=datos.inicio,
+                fin=datos.fin,
+                titulo_en_video=titulo,
+                cancelar=trabajo.evento,
             )
             if not ok:
                 trabajo.estado = "error"
@@ -168,13 +177,13 @@ def _ejecutar(trabajo: Trabajo, ruta: str, datos: GuardarEntrada, titulo) -> Non
                 d["estado"] = "aprobado"
                 d["estado_fecha"] = datetime.now().isoformat(timespec="seconds")
             elif d.get("estado") == "aprobado":
-                d["estado"] = "pendiente"  # si cambió, lo aprobado ya no es lo que hay: vuelve a revisión
+                d["estado"] = "pendiente"  # si cambió, lo aprobado ya no es lo que hay
             _escribir(ruta, d)
             trabajo.clip = _a_clip(trabajo.clip_id, d)
             trabajo.estado = "listo"
     except Cancelado:
         trabajo.estado = "cancelado"
-    except Exception as e:  # cualquier fallo se informa a la interfaz, no se pierde en el hilo
+    except Exception as e:  # cualquier fallo se informa a la interfaz
         trabajo.estado = "error"
         trabajo.mensaje = f"Error inesperado: {e}"
 
@@ -196,6 +205,15 @@ def listar_clips():
     return clips
 
 
+@app.get("/api/clips/{clip_id}/palabras")
+def palabras_del_clip(clip_id: str):
+    d = _leer(_ruta_json(clip_id))
+    return [
+        {"i": i, "inicio": p["inicio"], "fin": p["fin"], "texto": p["texto"]}
+        for i, p in enumerate(d.get("palabras") or [])
+    ]
+
+
 @app.post("/api/clips/{clip_id}/guardar", status_code=202)
 def guardar_clip(clip_id: str, datos: GuardarEntrada):
     """Pone el clip en la cola de regeneración y responde enseguida. El avance se consulta en /api/trabajos."""
@@ -206,6 +224,10 @@ def guardar_clip(clip_id: str, datos: GuardarEntrada):
     t = datos.tituloVideo
     titulo = {"texto": t.texto, "x": t.x, "y": t.y, "tamano": t.tamano} if t.visible and t.texto.strip() else False
 
+    # Solo se aceptan opciones de estilo conocidas; la ruta de una fuente no se acepta desde la interfaz
+    estilo = {k: v for k, v in (datos.estiloSub or {}).items() if k in ESTILO_DEFECTO and k != "archivo_fuente"}
+    correcciones = {int(k): v for k, v in datos.correcciones.items() if k.isdigit() and v.strip()}
+
     with TRABAJOS_LOCK:
         previo = TRABAJOS.get(clip_id)
         if previo and previo.estado in ("en_cola", "procesando"):
@@ -213,7 +235,7 @@ def guardar_clip(clip_id: str, datos: GuardarEntrada):
         trabajo = Trabajo(clip_id, datos.aprobar)
         TRABAJOS[clip_id] = trabajo
 
-    EJECUTOR.submit(_ejecutar, trabajo, ruta, datos, titulo)
+    EJECUTOR.submit(_ejecutar, trabajo, ruta, datos, titulo, estilo, correcciones)
     return _info(trabajo)
 
 

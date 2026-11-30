@@ -1,4 +1,4 @@
-import type { Clip, Estado, Trabajo } from './types'
+import type { Clip, Estado, Palabra, Trabajo } from './types'
 
 async function pedir<T>(url: string, opciones?: RequestInit): Promise<T> {
   const r = await fetch(url, opciones)
@@ -22,16 +22,31 @@ const POST_JSON = (cuerpo: unknown): RequestInit => ({
 
 const enc = encodeURIComponent
 
-export const listarClips = () => pedir<Clip[]>('/api/clips')
+// El servidor ya guardó las correcciones al regenerar: en la interfaz empiezan vacías
+const normalizar = (c: Clip): Clip => ({ ...c, correcciones: {} })
+
+export const listarClips = () => pedir<Clip[]>('/api/clips').then((lista) => lista.map(normalizar))
 
 /** Pone el clip en la cola de regeneración. Con aprobar=true se aprueba al terminar bien. */
 export const guardarClip = (clip: Clip, aprobar: boolean) =>
   pedir<Trabajo>(
     `/api/clips/${enc(clip.id)}/guardar`,
-    POST_JSON({ inicio: clip.inicio, fin: clip.fin, tituloVideo: clip.tituloVideo, aprobar }),
+    POST_JSON({
+      inicio: clip.inicio,
+      fin: clip.fin,
+      tituloVideo: clip.tituloVideo,
+      estiloSub: clip.estiloSub,
+      correcciones: clip.correcciones,
+      aprobar,
+    }),
   )
 
-export const listarTrabajos = () => pedir<Trabajo[]>('/api/trabajos')
+export const listarTrabajos = () =>
+  pedir<Trabajo[]>('/api/trabajos').then((lista) =>
+    lista.map((t) => (t.clip ? { ...t, clip: normalizar(t.clip) } : t)),
+  )
+
+export const listarPalabras = (id: string) => pedir<Palabra[]>(`/api/clips/${enc(id)}/palabras`)
 
 export const cancelarTrabajo = (id: string) =>
   pedir<{ cancelado: boolean }>(`/api/clips/${enc(id)}/cancelar`, { method: 'POST' })

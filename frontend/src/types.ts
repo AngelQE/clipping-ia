@@ -8,6 +8,27 @@ export interface TituloVideo {
   tamano: number // píxeles en un video de 1080 de ancho (igual que en el backend)
 }
 
+export interface EstiloSub {
+  fuente: string
+  tamano: number
+  color_texto: string
+  color_resaltado: string
+  color_borde: string
+  grosor_borde: number
+  negrita: boolean
+  mayusculas: boolean
+  resaltar: boolean
+  max_palabras: number
+  posicion: number // % de la altura, desde abajo
+}
+
+export interface Palabra {
+  i: number // posición en la lista de palabras del clip
+  inicio: number
+  fin: number
+  texto: string
+}
+
 export interface Clip {
   id: string
   titulo: string
@@ -21,6 +42,8 @@ export interface Clip {
   fps?: number | null // cuadros por segundo reales, si el servidor los conoce
   videoUrl: string // vacío en la demostración
   tituloVideo: TituloVideo
+  estiloSub: EstiloSub
+  correcciones: Record<string, string> // palabras corregidas aún sin guardar: posición -> texto nuevo
 }
 
 export type EstadoTrabajo = 'en_cola' | 'procesando' | 'listo' | 'error' | 'cancelado'
