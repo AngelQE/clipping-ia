@@ -8,8 +8,156 @@ ScaledBorderAndShadow: yes
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
 Style: Default,Arial,56,&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,5,0,2,64,64,518,1
-Style: Titulo,Arial,72,&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,6,0,8,64,64,307,1
+Style: Titulo,Arial,64,&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,6,0,8,64,64,307,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
-Dialogue: 1,0:00:00.00,0:00:08.00,Titulo,,0,0,0,,{\fad(250,250)}Missa y la telekinesis
+Dialogue: 0,0:00:00.02,0:00:00.42,Default,,0,0,0,,{\c&H00FFFF&}EN{\c&HFFFFFF&} EL ENCHUFE VERSO
+Dialogue: 0,0:00:00.42,0:00:00.62,Default,,0,0,0,,EN {\c&H00FFFF&}EL{\c&HFFFFFF&} ENCHUFE VERSO
+Dialogue: 0,0:00:00.62,0:00:01.04,Default,,0,0,0,,EN EL {\c&H00FFFF&}ENCHUFE{\c&HFFFFFF&} VERSO
+Dialogue: 0,0:00:01.04,0:00:01.50,Default,,0,0,0,,EN EL ENCHUFE {\c&H00FFFF&}VERSO{\c&HFFFFFF&}
+Dialogue: 0,0:00:01.50,0:00:02.04,Default,,0,0,0,,{\c&H00FFFF&}EXISTEN{\c&HFFFFFF&} CINCO PIEDRAS
+Dialogue: 0,0:00:02.04,0:00:02.40,Default,,0,0,0,,EXISTEN {\c&H00FFFF&}CINCO{\c&HFFFFFF&} PIEDRAS
+Dialogue: 0,0:00:02.40,0:00:03.04,Default,,0,0,0,,EXISTEN CINCO {\c&H00FFFF&}PIEDRAS{\c&HFFFFFF&}
+Dialogue: 0,0:00:03.04,0:00:03.58,Default,,0,0,0,,{\c&H00FFFF&}ANGULARES{\c&HFFFFFF&} QUE CONSTRUYEN UN
+Dialogue: 0,0:00:03.58,0:00:03.92,Default,,0,0,0,,ANGULARES {\c&H00FFFF&}QUE{\c&HFFFFFF&} CONSTRUYEN UN
+Dialogue: 0,0:00:03.92,0:00:04.54,Default,,0,0,0,,ANGULARES QUE {\c&H00FFFF&}CONSTRUYEN{\c&HFFFFFF&} UN
+Dialogue: 0,0:00:04.54,0:00:04.68,Default,,0,0,0,,ANGULARES QUE CONSTRUYEN {\c&H00FFFF&}UN{\c&HFFFFFF&}
+Dialogue: 0,0:00:04.68,0:00:04.96,Default,,0,0,0,,{\c&H00FFFF&}BUEN{\c&HFFFFFF&} SKETCH
+Dialogue: 0,0:00:04.96,0:00:05.52,Default,,0,0,0,,BUEN {\c&H00FFFF&}SKETCH{\c&HFFFFFF&}
+Dialogue: 0,0:00:06.12,0:00:06.50,Default,,0,0,0,,{\c&H00FFFF&}PERO{\c&HFFFFFF&} SOLO ALGUIEN LOGRÓ
+Dialogue: 0,0:00:06.50,0:00:06.86,Default,,0,0,0,,PERO {\c&H00FFFF&}SOLO{\c&HFFFFFF&} ALGUIEN LOGRÓ
+Dialogue: 0,0:00:06.86,0:00:07.40,Default,,0,0,0,,PERO SOLO {\c&H00FFFF&}ALGUIEN{\c&HFFFFFF&} LOGRÓ
+Dialogue: 0,0:00:07.40,0:00:07.88,Default,,0,0,0,,PERO SOLO ALGUIEN {\c&H00FFFF&}LOGRÓ{\c&HFFFFFF&}
+Dialogue: 0,0:00:07.88,0:00:08.56,Default,,0,0,0,,{\c&H00FFFF&}JUNTARLAS{\c&HFFFFFF&} TODAS
+Dialogue: 0,0:00:08.56,0:00:09.00,Default,,0,0,0,,JUNTARLAS {\c&H00FFFF&}TODAS{\c&HFFFFFF&}
+Dialogue: 0,0:00:09.52,0:00:09.90,Default,,0,0,0,,{\c&H00FFFF&}LA{\c&HFFFFFF&} GEMA DE LA
+Dialogue: 0,0:00:09.90,0:00:10.20,Default,,0,0,0,,LA {\c&H00FFFF&}GEMA{\c&HFFFFFF&} DE LA
+Dialogue: 0,0:00:10.20,0:00:10.48,Default,,0,0,0,,LA GEMA {\c&H00FFFF&}DE{\c&HFFFFFF&} LA
+Dialogue: 0,0:00:10.48,0:00:10.56,Default,,0,0,0,,LA GEMA DE {\c&H00FFFF&}LA{\c&HFFFFFF&}
+Dialogue: 0,0:00:10.56,0:00:11.40,Default,,0,0,0,,{\c&H00FFFF&}IDENTIFICACIÓN{\c&HFFFFFF&}
+Dialogue: 0,0:00:12.00,0:00:12.38,Default,,0,0,0,,{\c&H00FFFF&}LA{\c&HFFFFFF&} GEMA DE LA
+Dialogue: 0,0:00:12.38,0:00:12.70,Default,,0,0,0,,LA {\c&H00FFFF&}GEMA{\c&HFFFFFF&} DE LA
+Dialogue: 0,0:00:12.70,0:00:12.98,Default,,0,0,0,,LA GEMA {\c&H00FFFF&}DE{\c&HFFFFFF&} LA
+Dialogue: 0,0:00:12.98,0:00:13.08,Default,,0,0,0,,LA GEMA DE {\c&H00FFFF&}LA{\c&HFFFFFF&}
+Dialogue: 0,0:00:13.08,0:00:13.90,Default,,0,0,0,,{\c&H00FFFF&}MORALEJA{\c&HFFFFFF&}
+Dialogue: 0,0:00:14.04,0:00:14.52,Default,,0,0,0,,{\c&H00FFFF&}LA{\c&HFFFFFF&} GEMA DEL LENGUAJE
+Dialogue: 0,0:00:14.52,0:00:14.84,Default,,0,0,0,,LA {\c&H00FFFF&}GEMA{\c&HFFFFFF&} DEL LENGUAJE
+Dialogue: 0,0:00:14.84,0:00:15.18,Default,,0,0,0,,LA GEMA {\c&H00FFFF&}DEL{\c&HFFFFFF&} LENGUAJE
+Dialogue: 0,0:00:15.18,0:00:15.62,Default,,0,0,0,,LA GEMA DEL {\c&H00FFFF&}LENGUAJE{\c&HFFFFFF&}
+Dialogue: 0,0:00:15.62,0:00:16.08,Default,,0,0,0,,{\c&H00FFFF&}INCLUSIVE{\c&HFFFFFF&}
+Dialogue: 0,0:00:17.52,0:00:18.48,Default,,0,0,0,,{\c&H00FFFF&}¡MENTIRÉ!{\c&HFFFFFF&}
+Dialogue: 0,0:00:18.52,0:00:18.98,Default,,0,0,0,,{\c&H00FFFF&}LA{\c&HFFFFFF&} GEMA DEL LENGUAJE
+Dialogue: 0,0:00:18.98,0:00:19.26,Default,,0,0,0,,LA {\c&H00FFFF&}GEMA{\c&HFFFFFF&} DEL LENGUAJE
+Dialogue: 0,0:00:19.26,0:00:19.56,Default,,0,0,0,,LA GEMA {\c&H00FFFF&}DEL{\c&HFFFFFF&} LENGUAJE
+Dialogue: 0,0:00:19.56,0:00:19.96,Default,,0,0,0,,LA GEMA DEL {\c&H00FFFF&}LENGUAJE{\c&HFFFFFF&}
+Dialogue: 0,0:00:19.96,0:00:21.12,Default,,0,0,0,,{\c&H00FFFF&}CINEMATOGRÁFICO{\c&HFFFFFF&}
+Dialogue: 0,0:00:21.12,0:00:21.44,Default,,0,0,0,,{\c&H00FFFF&}Y{\c&HFFFFFF&} LA GEMA
+Dialogue: 0,0:00:21.44,0:00:21.54,Default,,0,0,0,,Y {\c&H00FFFF&}LA{\c&HFFFFFF&} GEMA
+Dialogue: 0,0:00:21.54,0:00:22.42,Default,,0,0,0,,Y LA {\c&H00FFFF&}GEMA{\c&HFFFFFF&}
+Dialogue: 0,0:00:22.74,0:00:23.12,Default,,0,0,0,,{\c&H00FFFF&}¡DEL{\c&HFFFFFF&} PERRO!
+Dialogue: 0,0:00:23.12,0:00:23.76,Default,,0,0,0,,¡DEL {\c&H00FFFF&}PERRO!{\c&HFFFFFF&}
+Dialogue: 0,0:00:25.14,0:00:25.80,Default,,0,0,0,,{\c&H00FFFF&}NO{\c&HFFFFFF&} SABÍAMOS LO QUE
+Dialogue: 0,0:00:25.80,0:00:27.28,Default,,0,0,0,,NO {\c&H00FFFF&}SABÍAMOS{\c&HFFFFFF&} LO QUE
+Dialogue: 0,0:00:27.28,0:00:27.48,Default,,0,0,0,,NO SABÍAMOS {\c&H00FFFF&}LO{\c&HFFFFFF&} QUE
+Dialogue: 0,0:00:27.48,0:00:27.62,Default,,0,0,0,,NO SABÍAMOS LO {\c&H00FFFF&}QUE{\c&HFFFFFF&}
+Dialogue: 0,0:00:27.62,0:00:27.90,Default,,0,0,0,,{\c&H00FFFF&}HACÍAMOS{\c&HFFFFFF&} CUANDO LE DIMOS
+Dialogue: 0,0:00:27.90,0:00:28.20,Default,,0,0,0,,HACÍAMOS {\c&H00FFFF&}CUANDO{\c&HFFFFFF&} LE DIMOS
+Dialogue: 0,0:00:28.20,0:00:28.34,Default,,0,0,0,,HACÍAMOS CUANDO {\c&H00FFFF&}LE{\c&HFFFFFF&} DIMOS
+Dialogue: 0,0:00:28.34,0:00:28.64,Default,,0,0,0,,HACÍAMOS CUANDO LE {\c&H00FFFF&}DIMOS{\c&HFFFFFF&}
+Dialogue: 0,0:00:28.64,0:00:28.92,Default,,0,0,0,,{\c&H00FFFF&}TANTO{\c&HFFFFFF&} PODER A TU
+Dialogue: 0,0:00:28.92,0:00:29.34,Default,,0,0,0,,TANTO {\c&H00FFFF&}PODER{\c&HFFFFFF&} A TU
+Dialogue: 0,0:00:29.34,0:00:29.52,Default,,0,0,0,,TANTO PODER {\c&H00FFFF&}A{\c&HFFFFFF&} TU
+Dialogue: 0,0:00:29.52,0:00:29.62,Default,,0,0,0,,TANTO PODER A {\c&H00FFFF&}TU{\c&HFFFFFF&}
+Dialogue: 0,0:00:29.62,0:00:30.22,Default,,0,0,0,,{\c&H00FFFF&}PERSONAJE{\c&HFFFFFF&}
+Dialogue: 0,0:00:30.78,0:00:30.94,Default,,0,0,0,,{\c&H00FFFF&}¡AY!{\c&HFFFFFF&}
+Dialogue: 0,0:00:30.94,0:00:31.12,Default,,0,0,0,,{\c&H00FFFF&}¡VAS{\c&HFFFFFF&} A ROMPER EL
+Dialogue: 0,0:00:31.12,0:00:31.22,Default,,0,0,0,,¡VAS {\c&H00FFFF&}A{\c&HFFFFFF&} ROMPER EL
+Dialogue: 0,0:00:31.22,0:00:31.62,Default,,0,0,0,,¡VAS A {\c&H00FFFF&}ROMPER{\c&HFFFFFF&} EL
+Dialogue: 0,0:00:31.62,0:00:31.80,Default,,0,0,0,,¡VAS A ROMPER {\c&H00FFFF&}EL{\c&HFFFFFF&}
+Dialogue: 0,0:00:31.80,0:00:32.70,Default,,0,0,0,,{\c&H00FFFF&}ENCHUFEVERSO!{\c&HFFFFFF&}
+Dialogue: 0,0:00:33.05,0:00:33.93,Default,,0,0,0,,{\c&H00FFFF&}YO{\c&HFFFFFF&}
+Dialogue: 0,0:00:35.15,0:00:35.55,Default,,0,0,0,,{\c&H00FFFF&}YA{\c&HFFFFFF&}
+Dialogue: 0,0:00:35.55,0:00:35.95,Default,,0,0,0,,{\c&H00FFFF&}A{\c&HFFFFFF&} ¡TRANQUILO NIÑO!
+Dialogue: 0,0:00:35.95,0:00:37.45,Default,,0,0,0,,A {\c&H00FFFF&}¡TRANQUILO{\c&HFFFFFF&} NIÑO!
+Dialogue: 0,0:00:37.45,0:00:37.89,Default,,0,0,0,,A ¡TRANQUILO {\c&H00FFFF&}NIÑO!{\c&HFFFFFF&}
+Dialogue: 0,0:00:38.61,0:00:40.21,Default,,0,0,0,,{\c&H00FFFF&}¡AMIGO!{\c&HFFFFFF&}
+Dialogue: 0,0:00:47.42,0:00:47.50,Default,,0,0,0,,{\c&H00FFFF&}MÍ{\c&HFFFFFF&} TAMBIÉN ME SACARON
+Dialogue: 0,0:00:47.48,0:00:47.94,Default,,0,0,0,,MÍ {\c&H00FFFF&}TAMBIÉN{\c&HFFFFFF&} ME SACARON
+Dialogue: 0,0:00:47.94,0:00:48.22,Default,,0,0,0,,MÍ TAMBIÉN {\c&H00FFFF&}ME{\c&HFFFFFF&} SACARON
+Dialogue: 0,0:00:48.22,0:00:48.70,Default,,0,0,0,,MÍ TAMBIÉN ME {\c&H00FFFF&}SACARON{\c&HFFFFFF&}
+Dialogue: 0,0:00:48.70,0:00:48.88,Default,,0,0,0,,{\c&H00FFFF&}LA{\c&HFFFFFF&} BEQUECHUCHA Y MÍRENME
+Dialogue: 0,0:00:48.88,0:00:49.50,Default,,0,0,0,,LA {\c&H00FFFF&}BEQUECHUCHA{\c&HFFFFFF&} Y MÍRENME
+Dialogue: 0,0:00:49.50,0:00:50.43,Default,,0,0,0,,LA BEQUECHUCHA {\c&H00FFFF&}Y{\c&HFFFFFF&} MÍRENME
+Dialogue: 0,0:00:50.43,0:00:51.99,Default,,0,0,0,,LA BEQUECHUCHA Y {\c&H00FFFF&}MÍRENME{\c&HFFFFFF&}
+Dialogue: 0,0:00:52.64,0:00:52.98,Default,,0,0,0,,{\c&H00FFFF&}SOY{\c&HFFFFFF&} EL ÉXITO
+Dialogue: 0,0:00:52.98,0:00:53.32,Default,,0,0,0,,SOY {\c&H00FFFF&}EL{\c&HFFFFFF&} ÉXITO
+Dialogue: 0,0:00:53.32,0:00:54.48,Default,,0,0,0,,SOY EL {\c&H00FFFF&}ÉXITO{\c&HFFFFFF&}
+Dialogue: 0,0:00:54.98,0:00:55.66,Default,,0,0,0,,{\c&H00FFFF&}PABLENSE{\c&HFFFFFF&}
+Dialogue: 0,0:00:55.66,0:00:56.66,Default,,0,0,0,,{\c&H00FFFF&}VINISTE{\c&HFFFFFF&}
+Dialogue: 0,0:00:56.66,0:00:57.22,Default,,0,0,0,,{\c&H00FFFF&}¡Y{\c&HFFFFFF&} NO VINE SOLO!
+Dialogue: 0,0:00:57.22,0:00:57.38,Default,,0,0,0,,¡Y {\c&H00FFFF&}NO{\c&HFFFFFF&} VINE SOLO!
+Dialogue: 0,0:00:57.38,0:00:57.60,Default,,0,0,0,,¡Y NO {\c&H00FFFF&}VINE{\c&HFFFFFF&} SOLO!
+Dialogue: 0,0:00:57.60,0:00:58.28,Default,,0,0,0,,¡Y NO VINE {\c&H00FFFF&}SOLO!{\c&HFFFFFF&}
+Dialogue: 0,0:00:59.34,0:00:59.88,Default,,0,0,0,,{\c&H00FFFF&}¡ORO{\c&HFFFFFF&} ORO ORO!
+Dialogue: 0,0:00:59.88,0:01:00.14,Default,,0,0,0,,¡ORO {\c&H00FFFF&}ORO{\c&HFFFFFF&} ORO!
+Dialogue: 0,0:01:00.14,0:01:00.70,Default,,0,0,0,,¡ORO ORO {\c&H00FFFF&}ORO!{\c&HFFFFFF&}
+Dialogue: 0,0:01:00.78,0:01:01.30,Default,,0,0,0,,{\c&H00FFFF&}¡ORO{\c&HFFFFFF&} ORO ORO!
+Dialogue: 0,0:01:01.30,0:01:01.52,Default,,0,0,0,,¡ORO {\c&H00FFFF&}ORO{\c&HFFFFFF&} ORO!
+Dialogue: 0,0:01:01.52,0:01:01.96,Default,,0,0,0,,¡ORO ORO {\c&H00FFFF&}ORO!{\c&HFFFFFF&}
+Dialogue: 0,0:01:02.24,0:01:02.96,Default,,0,0,0,,{\c&H00FFFF&}¡BAMBA!{\c&HFFFFFF&}
+Dialogue: 0,0:01:03.68,0:01:04.40,Default,,0,0,0,,{\c&H00FFFF&}¡BAMBA!{\c&HFFFFFF&}
+Dialogue: 0,0:01:04.46,0:01:04.80,Default,,0,0,0,,{\c&H00FFFF&}¡SOLO{\c&HFFFFFF&} VINIMOS NOSOTROS!
+Dialogue: 0,0:01:04.80,0:01:05.08,Default,,0,0,0,,¡SOLO {\c&H00FFFF&}VINIMOS{\c&HFFFFFF&} NOSOTROS!
+Dialogue: 0,0:01:05.08,0:01:05.64,Default,,0,0,0,,¡SOLO VINIMOS {\c&H00FFFF&}NOSOTROS!{\c&HFFFFFF&}
+Dialogue: 0,0:01:08.97,0:01:09.31,Default,,0,0,0,,{\c&H00FFFF&}¿QUIÉN{\c&HFFFFFF&} DICE?
+Dialogue: 0,0:01:09.31,0:01:09.81,Default,,0,0,0,,¿QUIÉN {\c&H00FFFF&}DICE?{\c&HFFFFFF&}
+Dialogue: 0,0:01:09.85,0:01:10.57,Default,,0,0,0,,{\c&H00FFFF&}¡LOCO!{\c&HFFFFFF&}
+Dialogue: 0,0:01:11.39,0:01:11.71,Default,,0,0,0,,{\c&H00FFFF&}¡ESTO{\c&HFFFFFF&} NO ES FARRÓN!
+Dialogue: 0,0:01:11.71,0:01:11.87,Default,,0,0,0,,¡ESTO {\c&H00FFFF&}NO{\c&HFFFFFF&} ES FARRÓN!
+Dialogue: 0,0:01:11.87,0:01:11.99,Default,,0,0,0,,¡ESTO NO {\c&H00FFFF&}ES{\c&HFFFFFF&} FARRÓN!
+Dialogue: 0,0:01:11.99,0:01:12.41,Default,,0,0,0,,¡ESTO NO ES {\c&H00FFFF&}FARRÓN!{\c&HFFFFFF&}
+Dialogue: 0,0:01:12.41,0:01:12.59,Default,,0,0,0,,{\c&H00FFFF&}¡ALGUIEN{\c&HFFFFFF&} LLÁMELA AL CAMILO!
+Dialogue: 0,0:01:12.59,0:01:12.91,Default,,0,0,0,,¡ALGUIEN {\c&H00FFFF&}LLÁMELA{\c&HFFFFFF&} AL CAMILO!
+Dialogue: 0,0:01:12.91,0:01:12.99,Default,,0,0,0,,¡ALGUIEN LLÁMELA {\c&H00FFFF&}AL{\c&HFFFFFF&} CAMILO!
+Dialogue: 0,0:01:12.97,0:01:13.39,Default,,0,0,0,,¡ALGUIEN LLÁMELA AL {\c&H00FFFF&}CAMILO!{\c&HFFFFFF&}
+Dialogue: 0,0:01:13.39,0:01:13.53,Default,,0,0,0,,{\c&H00FFFF&}¡ÉL{\c&HFFFFFF&} TIENE AMIGAS!
+Dialogue: 0,0:01:13.53,0:01:13.69,Default,,0,0,0,,¡ÉL {\c&H00FFFF&}TIENE{\c&HFFFFFF&} AMIGAS!
+Dialogue: 0,0:01:13.69,0:01:14.25,Default,,0,0,0,,¡ÉL TIENE {\c&H00FFFF&}AMIGAS!{\c&HFFFFFF&}
+Dialogue: 0,0:01:21.63,0:01:22.07,Default,,0,0,0,,{\c&H00FFFF&}CAMILO{\c&HFFFFFF&} YA NO AGUANTA
+Dialogue: 0,0:01:22.07,0:01:22.23,Default,,0,0,0,,CAMILO {\c&H00FFFF&}YA{\c&HFFFFFF&} NO AGUANTA
+Dialogue: 0,0:01:22.23,0:01:22.41,Default,,0,0,0,,CAMILO YA {\c&H00FFFF&}NO{\c&HFFFFFF&} AGUANTA
+Dialogue: 0,0:01:22.41,0:01:22.83,Default,,0,0,0,,CAMILO YA NO {\c&H00FFFF&}AGUANTA{\c&HFFFFFF&}
+Dialogue: 0,0:01:22.83,0:01:23.15,Default,,0,0,0,,{\c&H00FFFF&}NADA{\c&HFFFFFF&} Y ES CAMILO
+Dialogue: 0,0:01:23.15,0:01:23.99,Default,,0,0,0,,NADA {\c&H00FFFF&}Y{\c&HFFFFFF&} ES CAMILO
+Dialogue: 0,0:01:23.99,0:01:24.11,Default,,0,0,0,,NADA Y {\c&H00FFFF&}ES{\c&HFFFFFF&} CAMILO
+Dialogue: 0,0:01:24.11,0:01:24.39,Default,,0,0,0,,NADA Y ES {\c&H00FFFF&}CAMILO{\c&HFFFFFF&}
+Dialogue: 0,0:01:24.39,0:01:24.57,Default,,0,0,0,,{\c&H00FFFF&}SOBRE{\c&HFFFFFF&} 40 SABEN QUE
+Dialogue: 0,0:01:24.57,0:01:25.45,Default,,0,0,0,,SOBRE {\c&H00FFFF&}40{\c&HFFFFFF&} SABEN QUE
+Dialogue: 0,0:01:25.45,0:01:25.89,Default,,0,0,0,,SOBRE 40 {\c&H00FFFF&}SABEN{\c&HFFFFFF&} QUE
+Dialogue: 0,0:01:25.89,0:01:25.97,Default,,0,0,0,,SOBRE 40 SABEN {\c&H00FFFF&}QUE{\c&HFFFFFF&}
+Dialogue: 0,0:01:25.97,0:01:26.47,Default,,0,0,0,,{\c&H00FFFF&}PEGARÍA{\c&HFFFFFF&} FULL AHORITA
+Dialogue: 0,0:01:26.47,0:01:26.91,Default,,0,0,0,,PEGARÍA {\c&H00FFFF&}FULL{\c&HFFFFFF&} AHORITA
+Dialogue: 0,0:01:26.91,0:01:27.85,Default,,0,0,0,,PEGARÍA FULL {\c&H00FFFF&}AHORITA{\c&HFFFFFF&}
+Dialogue: 0,0:01:28.39,0:01:29.29,Default,,0,0,0,,{\c&H00FFFF&}¡PASO!{\c&HFFFFFF&}
+Dialogue: 0,0:01:30.40,0:01:30.84,Default,,0,0,0,,{\c&H00FFFF&}PERO{\c&HFFFFFF&} PRIMERO QUE SEA
+Dialogue: 0,0:01:30.84,0:01:31.34,Default,,0,0,0,,PERO {\c&H00FFFF&}PRIMERO{\c&HFFFFFF&} QUE SEA
+Dialogue: 0,0:01:31.34,0:01:31.70,Default,,0,0,0,,PERO PRIMERO {\c&H00FFFF&}QUE{\c&HFFFFFF&} SEA
+Dialogue: 0,0:01:31.70,0:01:31.86,Default,,0,0,0,,PERO PRIMERO QUE {\c&H00FFFF&}SEA{\c&HFFFFFF&}
+Dialogue: 0,0:01:31.86,0:01:32.06,Default,,0,0,0,,{\c&H00FFFF&}FOTO{\c&HFFFFFF&} PARA EL PEZ
+Dialogue: 0,0:01:32.06,0:01:32.24,Default,,0,0,0,,FOTO {\c&H00FFFF&}PARA{\c&HFFFFFF&} EL PEZ
+Dialogue: 0,0:01:32.24,0:01:32.42,Default,,0,0,0,,FOTO PARA {\c&H00FFFF&}EL{\c&HFFFFFF&} PEZ
+Dialogue: 0,0:01:32.42,0:01:32.98,Default,,0,0,0,,FOTO PARA EL {\c&H00FFFF&}PEZ{\c&HFFFFFF&}
+Dialogue: 0,0:01:33.68,0:01:34.12,Default,,0,0,0,,{\c&H00FFFF&}AY{\c&HFFFFFF&} QUE ASÍ NO
+Dialogue: 0,0:01:34.12,0:01:34.28,Default,,0,0,0,,AY {\c&H00FFFF&}QUE{\c&HFFFFFF&} ASÍ NO
+Dialogue: 0,0:01:34.28,0:01:34.42,Default,,0,0,0,,AY QUE {\c&H00FFFF&}ASÍ{\c&HFFFFFF&} NO
+Dialogue: 0,0:01:34.42,0:01:34.54,Default,,0,0,0,,AY QUE ASÍ {\c&H00FFFF&}NO{\c&HFFFFFF&}
+Dialogue: 0,0:01:34.54,0:01:34.62,Default,,0,0,0,,{\c&H00FFFF&}SE{\c&HFFFFFF&} TOMA BIEN UNA
+Dialogue: 0,0:01:34.56,0:01:34.74,Default,,0,0,0,,SE {\c&H00FFFF&}TOMA{\c&HFFFFFF&} BIEN UNA
+Dialogue: 0,0:01:34.74,0:01:34.90,Default,,0,0,0,,SE TOMA {\c&H00FFFF&}BIEN{\c&HFFFFFF&} UNA
+Dialogue: 0,0:01:34.90,0:01:35.04,Default,,0,0,0,,SE TOMA BIEN {\c&H00FFFF&}UNA{\c&HFFFFFF&}
+Dialogue: 0,0:01:35.04,0:01:35.46,Default,,0,0,0,,{\c&H00FFFF&}FOTO{\c&HFFFFFF&} VEN TE ENSEÑO
+Dialogue: 0,0:01:35.46,0:01:35.80,Default,,0,0,0,,FOTO {\c&H00FFFF&}VEN{\c&HFFFFFF&} TE ENSEÑO
+Dialogue: 0,0:01:35.80,0:01:35.90,Default,,0,0,0,,FOTO VEN {\c&H00FFFF&}TE{\c&HFFFFFF&} ENSEÑO
+Dialogue: 0,0:01:35.90,0:01:36.20,Default,,0,0,0,,FOTO VEN TE {\c&H00FFFF&}ENSEÑO{\c&HFFFFFF&}
+Dialogue: 1,0:00:00.00,0:01:36.00,Titulo,,0,0,0,,{\fad(250,0)}dZOYmBSM18k_0-480 parte 1\Nde 5

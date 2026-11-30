@@ -8,8 +8,145 @@ ScaledBorderAndShadow: yes
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
 Style: Default,Arial,56,&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,5,0,2,64,64,518,1
-Style: Titulo,Arial,72,&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,6,0,8,64,64,307,1
+Style: Titulo,Arial,64,&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,6,0,8,64,64,307,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
-Dialogue: 1,0:00:00.00,0:00:08.00,Titulo,,0,0,0,,{\fad(250,250)}Missa y la telekinesis
+Dialogue: 0,0:00:00.00,0:00:00.37,Default,,0,0,0,,{\c&H00FFFF&}ENSEÑO{\c&HFFFFFF&} YA VAS
+Dialogue: 0,0:00:00.37,0:00:00.57,Default,,0,0,0,,ENSEÑO {\c&H00FFFF&}YA{\c&HFFFFFF&} VAS
+Dialogue: 0,0:00:00.57,0:00:00.93,Default,,0,0,0,,ENSEÑO YA {\c&H00FFFF&}VAS{\c&HFFFFFF&}
+Dialogue: 0,0:00:01.33,0:00:01.79,Default,,0,0,0,,{\c&H00FFFF&}¿SÍ{\c&HFFFFFF&} TE ACUERDAS DE
+Dialogue: 0,0:00:01.79,0:00:01.87,Default,,0,0,0,,¿SÍ {\c&H00FFFF&}TE{\c&HFFFFFF&} ACUERDAS DE
+Dialogue: 0,0:00:01.83,0:00:02.11,Default,,0,0,0,,¿SÍ TE {\c&H00FFFF&}ACUERDAS{\c&HFFFFFF&} DE
+Dialogue: 0,0:00:02.11,0:00:02.23,Default,,0,0,0,,¿SÍ TE ACUERDAS {\c&H00FFFF&}DE{\c&HFFFFFF&}
+Dialogue: 0,0:00:02.23,0:00:02.57,Default,,0,0,0,,{\c&H00FFFF&}MÍ?{\c&HFFFFFF&}
+Dialogue: 0,0:00:02.91,0:00:03.37,Default,,0,0,0,,{\c&H00FFFF&}SE{\c&HFFFFFF&} CONOCEN ERA MI
+Dialogue: 0,0:00:03.37,0:00:03.83,Default,,0,0,0,,SE {\c&H00FFFF&}CONOCEN{\c&HFFFFFF&} ERA MI
+Dialogue: 0,0:00:03.83,0:00:04.35,Default,,0,0,0,,SE CONOCEN {\c&H00FFFF&}ERA{\c&HFFFFFF&} MI
+Dialogue: 0,0:00:04.35,0:00:04.51,Default,,0,0,0,,SE CONOCEN ERA {\c&H00FFFF&}MI{\c&HFFFFFF&}
+Dialogue: 0,0:00:04.51,0:00:04.75,Default,,0,0,0,,{\c&H00FFFF&}EX{\c&HFFFFFF&} EX EX
+Dialogue: 0,0:00:04.75,0:00:05.31,Default,,0,0,0,,EX {\c&H00FFFF&}EX{\c&HFFFFFF&} EX
+Dialogue: 0,0:00:05.31,0:00:05.97,Default,,0,0,0,,EX EX {\c&H00FFFF&}EX{\c&HFFFFFF&}
+Dialogue: 0,0:00:07.55,0:00:07.89,Default,,0,0,0,,{\c&H00FFFF&}EX{\c&HFFFFFF&} ¡SACA DE AQUÍ!
+Dialogue: 0,0:00:07.89,0:00:08.23,Default,,0,0,0,,EX {\c&H00FFFF&}¡SACA{\c&HFFFFFF&} DE AQUÍ!
+Dialogue: 0,0:00:08.23,0:00:08.43,Default,,0,0,0,,EX ¡SACA {\c&H00FFFF&}DE{\c&HFFFFFF&} AQUÍ!
+Dialogue: 0,0:00:08.43,0:00:08.75,Default,,0,0,0,,EX ¡SACA DE {\c&H00FFFF&}AQUÍ!{\c&HFFFFFF&}
+Dialogue: 0,0:00:08.75,0:00:09.09,Default,,0,0,0,,{\c&H00FFFF&}EX{\c&HFFFFFF&} EX
+Dialogue: 0,0:00:09.09,0:00:09.73,Default,,0,0,0,,EX {\c&H00FFFF&}EX{\c&HFFFFFF&}
+Dialogue: 0,0:00:10.46,0:00:10.80,Default,,0,0,0,,{\c&H00FFFF&}EX{\c&HFFFFFF&} ¿Y
+Dialogue: 0,0:00:10.80,0:00:11.90,Default,,0,0,0,,EX {\c&H00FFFF&}¿Y{\c&HFFFFFF&}
+Dialogue: 0,0:00:18.50,0:00:18.68,Default,,0,0,0,,{\c&H00FFFF&}¿Y{\c&HFFFFFF&} ESTO?
+Dialogue: 0,0:00:18.68,0:00:19.00,Default,,0,0,0,,¿Y {\c&H00FFFF&}ESTO?{\c&HFFFFFF&}
+Dialogue: 0,0:00:19.38,0:00:19.72,Default,,0,0,0,,{\c&H00FFFF&}PISE{\c&HFFFFFF&} EQUIVOCADO NO ESPERA
+Dialogue: 0,0:00:19.72,0:00:20.10,Default,,0,0,0,,PISE {\c&H00FFFF&}EQUIVOCADO{\c&HFFFFFF&} NO ESPERA
+Dialogue: 0,0:00:20.10,0:00:20.94,Default,,0,0,0,,PISE EQUIVOCADO {\c&H00FFFF&}NO{\c&HFFFFFF&} ESPERA
+Dialogue: 0,0:00:20.94,0:00:21.08,Default,,0,0,0,,PISE EQUIVOCADO NO {\c&H00FFFF&}ESPERA{\c&HFFFFFF&}
+Dialogue: 0,0:00:21.08,0:00:21.18,Default,,0,0,0,,{\c&H00FFFF&}YO{\c&HFFFFFF&} ME BAJO AQUÍ
+Dialogue: 0,0:00:21.18,0:00:21.26,Default,,0,0,0,,YO {\c&H00FFFF&}ME{\c&HFFFFFF&} BAJO AQUÍ
+Dialogue: 0,0:00:21.24,0:00:21.36,Default,,0,0,0,,YO ME {\c&H00FFFF&}BAJO{\c&HFFFFFF&} AQUÍ
+Dialogue: 0,0:00:21.36,0:00:21.52,Default,,0,0,0,,YO ME BAJO {\c&H00FFFF&}AQUÍ{\c&HFFFFFF&}
+Dialogue: 0,0:00:21.52,0:00:22.50,Default,,0,0,0,,{\c&H00FFFF&}YA{\c&HFFFFFF&}
+Dialogue: 0,0:00:27.72,0:00:29.05,Default,,0,0,0,,{\c&H00FFFF&}¡SUSCRIBETE!{\c&HFFFFFF&}
+Dialogue: 0,0:00:29.05,0:00:29.49,Default,,0,0,0,,{\c&H00FFFF&}NO{\c&HFFFFFF&} SOY EL NIÑO
+Dialogue: 0,0:00:29.49,0:00:29.69,Default,,0,0,0,,NO {\c&H00FFFF&}SOY{\c&HFFFFFF&} EL NIÑO
+Dialogue: 0,0:00:29.69,0:00:29.81,Default,,0,0,0,,NO SOY {\c&H00FFFF&}EL{\c&HFFFFFF&} NIÑO
+Dialogue: 0,0:00:29.81,0:00:29.95,Default,,0,0,0,,NO SOY EL {\c&H00FFFF&}NIÑO{\c&HFFFFFF&}
+Dialogue: 0,0:00:29.95,0:00:30.37,Default,,0,0,0,,{\c&H00FFFF&}LECHE{\c&HFFFFFF&}
+Dialogue: 0,0:00:30.81,0:00:31.27,Default,,0,0,0,,{\c&H00FFFF&}AHORA{\c&HFFFFFF&} SOY DON CHELE
+Dialogue: 0,0:00:31.27,0:00:31.59,Default,,0,0,0,,AHORA {\c&H00FFFF&}SOY{\c&HFFFFFF&} DON CHELE
+Dialogue: 0,0:00:31.59,0:00:31.85,Default,,0,0,0,,AHORA SOY {\c&H00FFFF&}DON{\c&HFFFFFF&} CHELE
+Dialogue: 0,0:00:31.85,0:00:32.19,Default,,0,0,0,,AHORA SOY DON {\c&H00FFFF&}CHELE{\c&HFFFFFF&}
+Dialogue: 0,0:00:32.19,0:00:32.67,Default,,0,0,0,,{\c&H00FFFF&}Y{\c&HFFFFFF&} TENGO EDAD PARA
+Dialogue: 0,0:00:32.67,0:00:32.95,Default,,0,0,0,,Y {\c&H00FFFF&}TENGO{\c&HFFFFFF&} EDAD PARA
+Dialogue: 0,0:00:32.95,0:00:33.15,Default,,0,0,0,,Y TENGO {\c&H00FFFF&}EDAD{\c&HFFFFFF&} PARA
+Dialogue: 0,0:00:33.15,0:00:33.31,Default,,0,0,0,,Y TENGO EDAD {\c&H00FFFF&}PARA{\c&HFFFFFF&}
+Dialogue: 0,0:00:33.31,0:00:33.57,Default,,0,0,0,,{\c&H00FFFF&}BEBER{\c&HFFFFFF&} TENER INTOLERANCIA A
+Dialogue: 0,0:00:33.57,0:00:34.23,Default,,0,0,0,,BEBER {\c&H00FFFF&}TENER{\c&HFFFFFF&} INTOLERANCIA A
+Dialogue: 0,0:00:34.23,0:00:34.83,Default,,0,0,0,,BEBER TENER {\c&H00FFFF&}INTOLERANCIA{\c&HFFFFFF&} A
+Dialogue: 0,0:00:34.83,0:00:34.91,Default,,0,0,0,,BEBER TENER INTOLERANCIA {\c&H00FFFF&}A{\c&HFFFFFF&}
+Dialogue: 0,0:00:34.89,0:00:34.97,Default,,0,0,0,,{\c&H00FFFF&}LA{\c&HFFFFFF&} LACTOSA ¡Y PELEAR!
+Dialogue: 0,0:00:34.95,0:00:35.87,Default,,0,0,0,,LA {\c&H00FFFF&}LACTOSA{\c&HFFFFFF&} ¡Y PELEAR!
+Dialogue: 0,0:00:35.87,0:00:36.33,Default,,0,0,0,,LA LACTOSA {\c&H00FFFF&}¡Y{\c&HFFFFFF&} PELEAR!
+Dialogue: 0,0:00:36.33,0:00:36.97,Default,,0,0,0,,LA LACTOSA ¡Y {\c&H00FFFF&}PELEAR!{\c&HFFFFFF&}
+Dialogue: 0,0:00:46.34,0:00:46.80,Default,,0,0,0,,{\c&H00FFFF&}SON{\c&HFFFFFF&} TODAS LAS GENERACIONES
+Dialogue: 0,0:00:46.80,0:00:47.00,Default,,0,0,0,,SON {\c&H00FFFF&}TODAS{\c&HFFFFFF&} LAS GENERACIONES
+Dialogue: 0,0:00:47.00,0:00:47.18,Default,,0,0,0,,SON TODAS {\c&H00FFFF&}LAS{\c&HFFFFFF&} GENERACIONES
+Dialogue: 0,0:00:47.18,0:00:47.86,Default,,0,0,0,,SON TODAS LAS {\c&H00FFFF&}GENERACIONES{\c&HFFFFFF&}
+Dialogue: 0,0:00:47.86,0:00:48.04,Default,,0,0,0,,{\c&H00FFFF&}GEORGE{\c&HFFFFFF&} LAS POR VER
+Dialogue: 0,0:00:48.04,0:00:48.76,Default,,0,0,0,,GEORGE {\c&H00FFFF&}LAS{\c&HFFFFFF&} POR VER
+Dialogue: 0,0:00:48.76,0:00:49.38,Default,,0,0,0,,GEORGE LAS {\c&H00FFFF&}POR{\c&HFFFFFF&} VER
+Dialogue: 0,0:00:49.38,0:00:51.26,Default,,0,0,0,,GEORGE LAS POR {\c&H00FFFF&}VER{\c&HFFFFFF&}
+Dialogue: 0,0:00:51.26,0:00:56.78,Default,,0,0,0,,{\c&H00FFFF&}EL{\c&HFFFFFF&} VIDEO!
+Dialogue: 0,0:00:56.78,0:00:57.96,Default,,0,0,0,,EL {\c&H00FFFF&}VIDEO!{\c&HFFFFFF&}
+Dialogue: 0,0:01:00.30,0:01:00.38,Default,,0,0,0,,{\c&H00FFFF&}EN{\c&HFFFFFF&} LAS NUEVAS GENERACIONES
+Dialogue: 0,0:01:00.38,0:01:00.48,Default,,0,0,0,,EN {\c&H00FFFF&}LAS{\c&HFFFFFF&} NUEVAS GENERACIONES
+Dialogue: 0,0:01:00.48,0:01:00.57,Default,,0,0,0,,EN LAS {\c&H00FFFF&}NUEVAS{\c&HFFFFFF&} GENERACIONES
+Dialogue: 0,0:01:00.57,0:01:01.63,Default,,0,0,0,,EN LAS NUEVAS {\c&H00FFFF&}GENERACIONES{\c&HFFFFFF&}
+Dialogue: 0,0:01:01.79,0:01:02.11,Default,,0,0,0,,{\c&H00FFFF&}¡YA{\c&HFFFFFF&} VAS A VER!
+Dialogue: 0,0:01:02.11,0:01:02.27,Default,,0,0,0,,¡YA {\c&H00FFFF&}VAS{\c&HFFFFFF&} A VER!
+Dialogue: 0,0:01:02.27,0:01:02.41,Default,,0,0,0,,¡YA VAS {\c&H00FFFF&}A{\c&HFFFFFF&} VER!
+Dialogue: 0,0:01:02.41,0:01:02.79,Default,,0,0,0,,¡YA VAS A {\c&H00FFFF&}VER!{\c&HFFFFFF&}
+Dialogue: 0,0:01:04.09,0:01:04.75,Default,,0,0,0,,{\c&H00FFFF&}HOLA{\c&HFFFFFF&} LOS
+Dialogue: 0,0:01:04.75,0:01:05.87,Default,,0,0,0,,HOLA {\c&H00FFFF&}LOS{\c&HFFFFFF&}
+Dialogue: 0,0:01:06.88,0:01:07.38,Default,,0,0,0,,{\c&H00FFFF&}EDUCAMOS{\c&HFFFFFF&} BIEN COLEGAS
+Dialogue: 0,0:01:07.38,0:01:07.58,Default,,0,0,0,,EDUCAMOS {\c&H00FFFF&}BIEN{\c&HFFFFFF&} COLEGAS
+Dialogue: 0,0:01:07.58,0:01:07.96,Default,,0,0,0,,EDUCAMOS BIEN {\c&H00FFFF&}COLEGAS{\c&HFFFFFF&}
+Dialogue: 0,0:01:07.96,0:01:08.44,Default,,0,0,0,,{\c&H00FFFF&}FUIMOS{\c&HFFFFFF&} BUENOS PROFESORES Y
+Dialogue: 0,0:01:08.44,0:01:08.82,Default,,0,0,0,,FUIMOS {\c&H00FFFF&}BUENOS{\c&HFFFFFF&} PROFESORES Y
+Dialogue: 0,0:01:08.82,0:01:09.52,Default,,0,0,0,,FUIMOS BUENOS {\c&H00FFFF&}PROFESORES{\c&HFFFFFF&} Y
+Dialogue: 0,0:01:09.52,0:01:10.00,Default,,0,0,0,,FUIMOS BUENOS PROFESORES {\c&H00FFFF&}Y{\c&HFFFFFF&}
+Dialogue: 0,0:01:10.00,0:01:10.40,Default,,0,0,0,,{\c&H00FFFF&}DECÍAN{\c&HFFFFFF&} QUE LOS REGLAZOS
+Dialogue: 0,0:01:10.40,0:01:10.54,Default,,0,0,0,,DECÍAN {\c&H00FFFF&}QUE{\c&HFFFFFF&} LOS REGLAZOS
+Dialogue: 0,0:01:10.54,0:01:10.64,Default,,0,0,0,,DECÍAN QUE {\c&H00FFFF&}LOS{\c&HFFFFFF&} REGLAZOS
+Dialogue: 0,0:01:10.64,0:01:11.02,Default,,0,0,0,,DECÍAN QUE LOS {\c&H00FFFF&}REGLAZOS{\c&HFFFFFF&}
+Dialogue: 0,0:01:11.02,0:01:11.16,Default,,0,0,0,,{\c&H00FFFF&}NO{\c&HFFFFFF&} SERVÍAN NI LAS
+Dialogue: 0,0:01:11.16,0:01:11.62,Default,,0,0,0,,NO {\c&H00FFFF&}SERVÍAN{\c&HFFFFFF&} NI LAS
+Dialogue: 0,0:01:11.62,0:01:12.36,Default,,0,0,0,,NO SERVÍAN {\c&H00FFFF&}NI{\c&HFFFFFF&} LAS
+Dialogue: 0,0:01:12.36,0:01:12.62,Default,,0,0,0,,NO SERVÍAN NI {\c&H00FFFF&}LAS{\c&HFFFFFF&}
+Dialogue: 0,0:01:12.62,0:01:13.30,Default,,0,0,0,,{\c&H00FFFF&}JALADAS{\c&HFFFFFF&} DE PATILLAS
+Dialogue: 0,0:01:13.30,0:01:13.46,Default,,0,0,0,,JALADAS {\c&H00FFFF&}DE{\c&HFFFFFF&} PATILLAS
+Dialogue: 0,0:01:13.46,0:01:14.30,Default,,0,0,0,,JALADAS DE {\c&H00FFFF&}PATILLAS{\c&HFFFFFF&}
+Dialogue: 0,0:01:15.08,0:01:15.80,Default,,0,0,0,,{\c&H00FFFF&}MALDITA{\c&HFFFFFF&} EDUCACIÓN
+Dialogue: 0,0:01:15.80,0:01:16.14,Default,,0,0,0,,MALDITA {\c&H00FFFF&}EDUCACIÓN{\c&HFFFFFF&}
+Dialogue: 0,0:01:16.14,0:01:17.18,Default,,0,0,0,,{\c&H00FFFF&}RESPETUOSA{\c&HFFFFFF&} VA DE AHORA
+Dialogue: 0,0:01:17.18,0:01:17.40,Default,,0,0,0,,RESPETUOSA {\c&H00FFFF&}VA{\c&HFFFFFF&} DE AHORA
+Dialogue: 0,0:01:17.40,0:01:17.48,Default,,0,0,0,,RESPETUOSA VA {\c&H00FFFF&}DE{\c&HFFFFFF&} AHORA
+Dialogue: 0,0:01:17.48,0:01:17.78,Default,,0,0,0,,RESPETUOSA VA DE {\c&H00FFFF&}AHORA{\c&HFFFFFF&}
+Dialogue: 0,0:01:17.78,0:01:18.54,Default,,0,0,0,,{\c&H00FFFF&}¡MÁS{\c&HFFFFFF&} RESPETO!
+Dialogue: 0,0:01:18.54,0:01:19.16,Default,,0,0,0,,¡MÁS {\c&H00FFFF&}RESPETO!{\c&HFFFFFF&}
+Dialogue: 0,0:01:19.18,0:01:19.58,Default,,0,0,0,,{\c&H00FFFF&}¡CON{\c&HFFFFFF&} MIS ÓRDENES!
+Dialogue: 0,0:01:19.58,0:01:19.74,Default,,0,0,0,,¡CON {\c&H00FFFF&}MIS{\c&HFFFFFF&} ÓRDENES!
+Dialogue: 0,0:01:19.74,0:01:20.38,Default,,0,0,0,,¡CON MIS {\c&H00FFFF&}ÓRDENES!{\c&HFFFFFF&}
+Dialogue: 0,0:01:21.59,0:01:22.31,Default,,0,0,0,,{\c&H00FFFF&}MEJOR{\c&HFFFFFF&} CHUPEMOS DE LEY
+Dialogue: 0,0:01:22.31,0:01:22.75,Default,,0,0,0,,MEJOR {\c&H00FFFF&}CHUPEMOS{\c&HFFFFFF&} DE LEY
+Dialogue: 0,0:01:22.75,0:01:22.89,Default,,0,0,0,,MEJOR CHUPEMOS {\c&H00FFFF&}DE{\c&HFFFFFF&} LEY
+Dialogue: 0,0:01:22.89,0:01:23.09,Default,,0,0,0,,MEJOR CHUPEMOS DE {\c&H00FFFF&}LEY{\c&HFFFFFF&}
+Dialogue: 0,0:01:23.09,0:01:23.71,Default,,0,0,0,,{\c&H00FFFF&}YO{\c&HFFFFFF&} LES CUENTO UN
+Dialogue: 0,0:01:23.71,0:01:23.95,Default,,0,0,0,,YO {\c&H00FFFF&}LES{\c&HFFFFFF&} CUENTO UN
+Dialogue: 0,0:01:23.95,0:01:24.37,Default,,0,0,0,,YO LES {\c&H00FFFF&}CUENTO{\c&HFFFFFF&} UN
+Dialogue: 0,0:01:24.37,0:01:24.63,Default,,0,0,0,,YO LES CUENTO {\c&H00FFFF&}UN{\c&HFFFFFF&}
+Dialogue: 0,0:01:24.63,0:01:25.07,Default,,0,0,0,,{\c&H00FFFF&}CUENTO{\c&HFFFFFF&} PERO NO LE
+Dialogue: 0,0:01:25.07,0:01:25.85,Default,,0,0,0,,CUENTO {\c&H00FFFF&}PERO{\c&HFFFFFF&} NO LE
+Dialogue: 0,0:01:25.85,0:01:26.13,Default,,0,0,0,,CUENTO PERO {\c&H00FFFF&}NO{\c&HFFFFFF&} LE
+Dialogue: 0,0:01:26.13,0:01:26.31,Default,,0,0,0,,CUENTO PERO NO {\c&H00FFFF&}LE{\c&HFFFFFF&}
+Dialogue: 0,0:01:26.31,0:01:26.75,Default,,0,0,0,,{\c&H00FFFF&}DIGAN{\c&HFFFFFF&} A SU MAMÁ
+Dialogue: 0,0:01:26.75,0:01:26.87,Default,,0,0,0,,DIGAN {\c&H00FFFF&}A{\c&HFFFFFF&} SU MAMÁ
+Dialogue: 0,0:01:26.87,0:01:27.07,Default,,0,0,0,,DIGAN A {\c&H00FFFF&}SU{\c&HFFFFFF&} MAMÁ
+Dialogue: 0,0:01:27.07,0:01:28.17,Default,,0,0,0,,DIGAN A SU {\c&H00FFFF&}MAMÁ{\c&HFFFFFF&}
+Dialogue: 0,0:01:29.66,0:01:30.38,Default,,0,0,0,,{\c&H00FFFF&}ESTÁS{\c&HFFFFFF&} HABLANDO DE MÍ
+Dialogue: 0,0:01:30.38,0:01:30.62,Default,,0,0,0,,ESTÁS {\c&H00FFFF&}HABLANDO{\c&HFFFFFF&} DE MÍ
+Dialogue: 0,0:01:30.62,0:01:30.90,Default,,0,0,0,,ESTÁS HABLANDO {\c&H00FFFF&}DE{\c&HFFFFFF&} MÍ
+Dialogue: 0,0:01:30.90,0:01:31.08,Default,,0,0,0,,ESTÁS HABLANDO DE {\c&H00FFFF&}MÍ{\c&HFFFFFF&}
+Dialogue: 0,0:01:31.08,0:01:31.54,Default,,0,0,0,,{\c&H00FFFF&}O{\c&HFFFFFF&} DE MÍ O
+Dialogue: 0,0:01:31.54,0:01:31.72,Default,,0,0,0,,O {\c&H00FFFF&}DE{\c&HFFFFFF&} MÍ O
+Dialogue: 0,0:01:31.72,0:01:31.90,Default,,0,0,0,,O DE {\c&H00FFFF&}MÍ{\c&HFFFFFF&} O
+Dialogue: 0,0:01:31.90,0:01:33.15,Default,,0,0,0,,O DE MÍ {\c&H00FFFF&}O{\c&HFFFFFF&}
+Dialogue: 0,0:01:33.15,0:01:33.37,Default,,0,0,0,,{\c&H00FFFF&}DE{\c&HFFFFFF&} MÍ O DE
+Dialogue: 0,0:01:33.37,0:01:33.63,Default,,0,0,0,,DE {\c&H00FFFF&}MÍ{\c&HFFFFFF&} O DE
+Dialogue: 0,0:01:33.63,0:01:33.93,Default,,0,0,0,,DE MÍ {\c&H00FFFF&}O{\c&HFFFFFF&} DE
+Dialogue: 0,0:01:33.93,0:01:34.17,Default,,0,0,0,,DE MÍ O {\c&H00FFFF&}DE{\c&HFFFFFF&}
+Dialogue: 0,0:01:34.17,0:01:34.39,Default,,0,0,0,,{\c&H00FFFF&}MÍ{\c&HFFFFFF&} GUAMBRE MIERDA ¡ODEMI!
+Dialogue: 0,0:01:34.39,0:01:34.61,Default,,0,0,0,,MÍ {\c&H00FFFF&}GUAMBRE{\c&HFFFFFF&} MIERDA ¡ODEMI!
+Dialogue: 0,0:01:34.61,0:01:35.13,Default,,0,0,0,,MÍ GUAMBRE {\c&H00FFFF&}MIERDA{\c&HFFFFFF&} ¡ODEMI!
+Dialogue: 0,0:01:35.13,0:01:36.20,Default,,0,0,0,,MÍ GUAMBRE MIERDA {\c&H00FFFF&}¡ODEMI!{\c&HFFFFFF&}
+Dialogue: 1,0:00:00.00,0:01:36.00,Titulo,,0,0,0,,{\fad(250,0)}dZOYmBSM18k_0-480 parte 2\Nde 5

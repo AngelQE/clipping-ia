@@ -5,6 +5,7 @@ import shutil
 import subprocess
 
 from core.subtitulos import crear_ass
+from core.ajustes import estilo_para_clips_nuevos
 
 FILTROS = {
     "original": None,
@@ -196,6 +197,7 @@ def cortar_clips(ruta_video, clips, carpeta_salida="salida", formato="borroso",
     margen: segundos de ventana de seguridad antes y después de cada clip (se transcriben una sola vez).
     titulo_en_video: None | True (título generado) | "texto" | {estilo...}"""
     os.makedirs(carpeta_salida, exist_ok=True)
+    estilo_sub = estilo_para_clips_nuevos(estilo_sub)  # el clip guarda su estilo completo, no solo lo que cambiaste
     if subtitulos:
         from core.transcripcion import transcribir_palabras  # import tardío: carga Whisper solo si hace falta
 

@@ -1,4 +1,4 @@
-import type { Clip, Estado, Palabra, Trabajo } from './types'
+import type { Clip, EstiloSub, Estado, Palabra, Trabajo } from './types'
 
 export type EstadoProceso = 'en_cola' | 'procesando' | 'listo' | 'error' | 'cancelado'
 
@@ -125,3 +125,17 @@ export function subirVideo(
     xhr.send(archivo)
   })
 }
+
+// --- Estilo predeterminado de los subtítulos (ajustes.json en el servidor) ---
+
+export const cargarEstiloPredeterminado = () => pedir<EstiloSub>('/api/ajustes/estilo-sub')
+
+export const guardarEstiloPredeterminado = (estilo: EstiloSub) =>
+  pedir<EstiloSub>('/api/ajustes/estilo-sub', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(estilo),
+  })
+
+export const restaurarEstiloPredeterminado = () =>
+  pedir<EstiloSub>('/api/ajustes/estilo-sub', { method: 'DELETE' })

@@ -1,9 +1,12 @@
+import { useState } from 'react'
+import { cargarEstiloPredeterminado, guardarEstiloPredeterminado, restaurarEstiloPredeterminado } from '../api'
 import type { EstiloSub } from '../types'
 import { Campo } from './TituloPanel'
 
 interface Props {
   estilo: EstiloSub
   onChange: (cambios: Partial<EstiloSub>) => void
+  servidor: boolean // el predeterminado vive en el servidor: solo funciona conectado
 }
 
 function Color({ etiqueta, valor, onChange }: { etiqueta: string; valor: string; onChange: (v: string) => void }) {
@@ -61,7 +64,82 @@ function Muestra({ e }: { e: EstiloSub }) {
   )
 }
 
-export default function EstiloPanel({ estilo, onChange }: Props) {
+function Predeterminado({ estilo, onChange, servidor }: Props) {
+  const [ocupado, setOcupado] = useState(false)
+  const [mensaje, setMensaje] = useState<{ ok: boolean; texto: string } | null>(null)
+
+  const ejecutar = async (accion: () => Promise<string>) => {
+    setOcupado(true)
+    setMensaje(null)
+    try {
+      setMensaje({ ok: true, texto: await accion() })
+    } catch (e) {
+      setMensaje({ ok: false, texto: e instanceof Error ? e.message : 'No se pudo completar la acción' })
+    } finally {
+      setOcupado(false)
+    }
+  }
+
+  const BOTON =
+    'press rounded-md border border-line px-3 py-1.5 text-left text-sm hover:bg-raised disabled:cursor-not-allowed disabled:opacity-40'
+  const bloqueado = ocupado || !servidor
+
+  return (
+    <section className="flex flex-col gap-2 border-t border-line pt-4">
+      <h3 className="text-xs font-medium uppercase tracking-wider text-muted">Estilo predeterminado</h3>
+      <p className="text-xs leading-relaxed text-muted">
+        Es el estilo con el que nacen los clips nuevos. Los clips que ya existen no cambian.
+      </p>
+      <button
+        type="button"
+        disabled={bloqueado}
+        onClick={() =>
+          void ejecutar(async () => {
+            await guardarEstiloPredeterminado(estilo)
+            return 'Guardado: los clips nuevos usarán este estilo.'
+          })
+        }
+        className={`${BOTON} border-accent text-accent`}
+      >
+        Guardar este estilo como predeterminado
+      </button>
+      <button
+        type="button"
+        disabled={bloqueado}
+        onClick={() =>
+          void ejecutar(async () => {
+            onChange(await cargarEstiloPredeterminado())
+            return 'Cargado en este clip. Guarda el clip para verlo en el video.'
+          })
+        }
+        className={BOTON}
+      >
+        Cargar el predeterminado en este clip
+      </button>
+      <button
+        type="button"
+        disabled={bloqueado}
+        onClick={() =>
+          void ejecutar(async () => {
+            await restaurarEstiloPredeterminado()
+            return 'El predeterminado volvió a los valores de fábrica.'
+          })
+        }
+        className={BOTON}
+      >
+        Volver a los valores de fábrica
+      </button>
+      {!servidor && <p className="text-xs text-muted">Disponible con el servidor conectado.</p>}
+      {mensaje && (
+        <p role="status" className={`text-xs ${mensaje.ok ? 'text-ok' : 'text-bad'}`}>
+          {mensaje.texto}
+        </p>
+      )}
+    </section>
+  )
+}
+
+export default function EstiloPanel({ estilo, onChange, servidor }: Props) {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex justify-center">
@@ -88,6 +166,8 @@ export default function EstiloPanel({ estilo, onChange }: Props) {
       <Interruptor etiqueta="Resaltar la palabra actual" valor={estilo.resaltar} onChange={(resaltar) => onChange({ resaltar })} />
       <Interruptor etiqueta="Mayúsculas" valor={estilo.mayusculas} onChange={(mayusculas) => onChange({ mayusculas })} />
       <Interruptor etiqueta="Negrita" valor={estilo.negrita} onChange={(negrita) => onChange({ negrita })} />
+
+      <Predeterminado estilo={estilo} onChange={onChange} servidor={servidor} />
     </div>
   )
 }

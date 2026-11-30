@@ -1,0 +1,812 @@
+{
+  "archivo": "salida\\01_dZOYmBSM18k_0-480 parte 1 de 5.mp4",
+  "video": "C:\\Proyectos\\clipping-ia\\videos\\dZOYmBSM18k_0-480.mp4",
+  "inicio": 0.0,
+  "fin": 96.0,
+  "ventana": [
+    0.0,
+    102.0
+  ],
+  "titulo": "dZOYmBSM18k_0-480 parte 1 de 5",
+  "titulo_video": {
+    "texto": "dZOYmBSM18k_0-480 parte 1 de 5"
+  },
+  "razon": "",
+  "puntaje": null,
+  "tipo": null,
+  "formato": "borroso",
+  "idioma": "es",
+  "estilo_sub": {},
+  "palabras": [
+    {
+      "inicio": 0.02,
+      "fin": 0.42,
+      "texto": "En"
+    },
+    {
+      "inicio": 0.42,
+      "fin": 0.62,
+      "texto": "el"
+    },
+    {
+      "inicio": 0.62,
+      "fin": 1.04,
+      "texto": "Enchufe"
+    },
+    {
+      "inicio": 1.04,
+      "fin": 1.5,
+      "texto": "Verso"
+    },
+    {
+      "inicio": 1.5,
+      "fin": 2.04,
+      "texto": "existen"
+    },
+    {
+      "inicio": 2.04,
+      "fin": 2.4,
+      "texto": "cinco"
+    },
+    {
+      "inicio": 2.4,
+      "fin": 3.04,
+      "texto": "piedras"
+    },
+    {
+      "inicio": 3.04,
+      "fin": 3.58,
+      "texto": "angulares"
+    },
+    {
+      "inicio": 3.58,
+      "fin": 3.92,
+      "texto": "que"
+    },
+    {
+      "inicio": 3.92,
+      "fin": 4.54,
+      "texto": "construyen"
+    },
+    {
+      "inicio": 4.54,
+      "fin": 4.68,
+      "texto": "un"
+    },
+    {
+      "inicio": 4.68,
+      "fin": 4.96,
+      "texto": "buen"
+    },
+    {
+      "inicio": 4.96,
+      "fin": 5.32,
+      "texto": "sketch."
+    },
+    {
+      "inicio": 6.12,
+      "fin": 6.5,
+      "texto": "Pero"
+    },
+    {
+      "inicio": 6.5,
+      "fin": 6.86,
+      "texto": "solo"
+    },
+    {
+      "inicio": 6.86,
+      "fin": 7.4,
+      "texto": "alguien"
+    },
+    {
+      "inicio": 7.4,
+      "fin": 7.88,
+      "texto": "logró"
+    },
+    {
+      "inicio": 7.88,
+      "fin": 8.56,
+      "texto": "juntarlas"
+    },
+    {
+      "inicio": 8.56,
+      "fin": 8.8,
+      "texto": "todas."
+    },
+    {
+      "inicio": 9.52,
+      "fin": 9.9,
+      "texto": "La"
+    },
+    {
+      "inicio": 9.9,
+      "fin": 10.2,
+      "texto": "gema"
+    },
+    {
+      "inicio": 10.2,
+      "fin": 10.48,
+      "texto": "de"
+    },
+    {
+      "inicio": 10.48,
+      "fin": 10.56,
+      "texto": "la"
+    },
+    {
+      "inicio": 10.56,
+      "fin": 11.2,
+      "texto": "identificación."
+    },
+    {
+      "inicio": 12.0,
+      "fin": 12.38,
+      "texto": "La"
+    },
+    {
+      "inicio": 12.38,
+      "fin": 12.7,
+      "texto": "gema"
+    },
+    {
+      "inicio": 12.7,
+      "fin": 12.98,
+      "texto": "de"
+    },
+    {
+      "inicio": 12.98,
+      "fin": 13.08,
+      "texto": "la"
+    },
+    {
+      "inicio": 13.08,
+      "fin": 13.7,
+      "texto": "moraleja."
+    },
+    {
+      "inicio": 14.04,
+      "fin": 14.52,
+      "texto": "La"
+    },
+    {
+      "inicio": 14.52,
+      "fin": 14.84,
+      "texto": "gema"
+    },
+    {
+      "inicio": 14.84,
+      "fin": 15.18,
+      "texto": "del"
+    },
+    {
+      "inicio": 15.18,
+      "fin": 15.62,
+      "texto": "lenguaje"
+    },
+    {
+      "inicio": 15.62,
+      "fin": 15.88,
+      "texto": "inclusive."
+    },
+    {
+      "inicio": 17.52,
+      "fin": 18.28,
+      "texto": "¡Mentiré!"
+    },
+    {
+      "inicio": 18.52,
+      "fin": 18.98,
+      "texto": "La"
+    },
+    {
+      "inicio": 18.98,
+      "fin": 19.26,
+      "texto": "gema"
+    },
+    {
+      "inicio": 19.26,
+      "fin": 19.56,
+      "texto": "del"
+    },
+    {
+      "inicio": 19.56,
+      "fin": 19.96,
+      "texto": "lenguaje"
+    },
+    {
+      "inicio": 19.96,
+      "fin": 21.12,
+      "texto": "cinematográfico."
+    },
+    {
+      "inicio": 21.12,
+      "fin": 21.44,
+      "texto": "Y"
+    },
+    {
+      "inicio": 21.44,
+      "fin": 21.54,
+      "texto": "la"
+    },
+    {
+      "inicio": 21.54,
+      "fin": 22.22,
+      "texto": "gema..."
+    },
+    {
+      "inicio": 22.74,
+      "fin": 23.12,
+      "texto": "¡Del"
+    },
+    {
+      "inicio": 23.12,
+      "fin": 23.56,
+      "texto": "perro!"
+    },
+    {
+      "inicio": 25.14,
+      "fin": 25.8,
+      "texto": "No"
+    },
+    {
+      "inicio": 25.8,
+      "fin": 27.28,
+      "texto": "sabíamos"
+    },
+    {
+      "inicio": 27.28,
+      "fin": 27.48,
+      "texto": "lo"
+    },
+    {
+      "inicio": 27.48,
+      "fin": 27.62,
+      "texto": "que"
+    },
+    {
+      "inicio": 27.62,
+      "fin": 27.9,
+      "texto": "hacíamos"
+    },
+    {
+      "inicio": 27.9,
+      "fin": 28.2,
+      "texto": "cuando"
+    },
+    {
+      "inicio": 28.2,
+      "fin": 28.34,
+      "texto": "le"
+    },
+    {
+      "inicio": 28.34,
+      "fin": 28.64,
+      "texto": "dimos"
+    },
+    {
+      "inicio": 28.64,
+      "fin": 28.92,
+      "texto": "tanto"
+    },
+    {
+      "inicio": 28.92,
+      "fin": 29.34,
+      "texto": "poder"
+    },
+    {
+      "inicio": 29.34,
+      "fin": 29.52,
+      "texto": "a"
+    },
+    {
+      "inicio": 29.52,
+      "fin": 29.62,
+      "texto": "tu"
+    },
+    {
+      "inicio": 29.62,
+      "fin": 30.02,
+      "texto": "personaje."
+    },
+    {
+      "inicio": 30.78,
+      "fin": 30.94,
+      "texto": "¡Ay!"
+    },
+    {
+      "inicio": 30.94,
+      "fin": 31.12,
+      "texto": "¡Vas"
+    },
+    {
+      "inicio": 31.12,
+      "fin": 31.22,
+      "texto": "a"
+    },
+    {
+      "inicio": 31.22,
+      "fin": 31.62,
+      "texto": "romper"
+    },
+    {
+      "inicio": 31.62,
+      "fin": 31.8,
+      "texto": "el"
+    },
+    {
+      "inicio": 31.8,
+      "fin": 32.5,
+      "texto": "enchufeverso!"
+    },
+    {
+      "inicio": 33.05,
+      "fin": 33.73,
+      "texto": "Yo..."
+    },
+    {
+      "inicio": 35.15,
+      "fin": 35.55,
+      "texto": "Ya..."
+    },
+    {
+      "inicio": 35.55,
+      "fin": 36.25,
+      "texto": "A"
+    },
+    {
+      "inicio": 35.95,
+      "fin": 37.45,
+      "texto": "¡Tranquilo,"
+    },
+    {
+      "inicio": 37.45,
+      "fin": 37.69,
+      "texto": "niño!"
+    },
+    {
+      "inicio": 38.61,
+      "fin": 40.01,
+      "texto": "¡Amigo!"
+    },
+    {
+      "inicio": 47.42,
+      "fin": 47.48,
+      "texto": "mí"
+    },
+    {
+      "inicio": 47.48,
+      "fin": 47.94,
+      "texto": "también"
+    },
+    {
+      "inicio": 47.94,
+      "fin": 48.22,
+      "texto": "me"
+    },
+    {
+      "inicio": 48.22,
+      "fin": 48.7,
+      "texto": "sacaron"
+    },
+    {
+      "inicio": 48.7,
+      "fin": 48.88,
+      "texto": "la"
+    },
+    {
+      "inicio": 48.88,
+      "fin": 49.5,
+      "texto": "bequechucha"
+    },
+    {
+      "inicio": 49.5,
+      "fin": 50.4,
+      "texto": "Y"
+    },
+    {
+      "inicio": 50.43,
+      "fin": 51.79,
+      "texto": "mírenme..."
+    },
+    {
+      "inicio": 52.64,
+      "fin": 52.98,
+      "texto": "Soy"
+    },
+    {
+      "inicio": 52.98,
+      "fin": 53.32,
+      "texto": "el"
+    },
+    {
+      "inicio": 53.32,
+      "fin": 54.28,
+      "texto": "éxito"
+    },
+    {
+      "inicio": 54.98,
+      "fin": 55.66,
+      "texto": "Pablense..."
+    },
+    {
+      "inicio": 55.66,
+      "fin": 56.66,
+      "texto": "Viniste..."
+    },
+    {
+      "inicio": 56.66,
+      "fin": 57.16,
+      "texto": "¡Y"
+    },
+    {
+      "inicio": 57.22,
+      "fin": 57.38,
+      "texto": "no"
+    },
+    {
+      "inicio": 57.38,
+      "fin": 57.6,
+      "texto": "vine"
+    },
+    {
+      "inicio": 57.6,
+      "fin": 58.08,
+      "texto": "solo!"
+    },
+    {
+      "inicio": 59.34,
+      "fin": 59.86,
+      "texto": "¡Oro,"
+    },
+    {
+      "inicio": 59.88,
+      "fin": 60.1,
+      "texto": "oro,"
+    },
+    {
+      "inicio": 60.14,
+      "fin": 60.5,
+      "texto": "oro!"
+    },
+    {
+      "inicio": 60.78,
+      "fin": 61.3,
+      "texto": "¡Oro,"
+    },
+    {
+      "inicio": 61.3,
+      "fin": 61.52,
+      "texto": "oro,"
+    },
+    {
+      "inicio": 61.52,
+      "fin": 61.76,
+      "texto": "oro!"
+    },
+    {
+      "inicio": 62.24,
+      "fin": 62.76,
+      "texto": "¡Bamba!"
+    },
+    {
+      "inicio": 63.68,
+      "fin": 64.2,
+      "texto": "¡Bamba!"
+    },
+    {
+      "inicio": 64.46,
+      "fin": 64.8,
+      "texto": "¡Solo"
+    },
+    {
+      "inicio": 64.8,
+      "fin": 65.08,
+      "texto": "vinimos"
+    },
+    {
+      "inicio": 65.08,
+      "fin": 65.44,
+      "texto": "nosotros!"
+    },
+    {
+      "inicio": 68.97,
+      "fin": 69.31,
+      "texto": "¿Quién"
+    },
+    {
+      "inicio": 69.31,
+      "fin": 69.61,
+      "texto": "dice?"
+    },
+    {
+      "inicio": 69.85,
+      "fin": 70.37,
+      "texto": "¡Loco!"
+    },
+    {
+      "inicio": 71.39,
+      "fin": 71.71,
+      "texto": "¡Esto"
+    },
+    {
+      "inicio": 71.71,
+      "fin": 71.87,
+      "texto": "no"
+    },
+    {
+      "inicio": 71.87,
+      "fin": 71.99,
+      "texto": "es"
+    },
+    {
+      "inicio": 71.99,
+      "fin": 72.33,
+      "texto": "farrón!"
+    },
+    {
+      "inicio": 72.41,
+      "fin": 72.59,
+      "texto": "¡Alguien"
+    },
+    {
+      "inicio": 72.59,
+      "fin": 72.91,
+      "texto": "llámela"
+    },
+    {
+      "inicio": 72.91,
+      "fin": 72.97,
+      "texto": "al"
+    },
+    {
+      "inicio": 72.97,
+      "fin": 73.33,
+      "texto": "Camilo!"
+    },
+    {
+      "inicio": 73.39,
+      "fin": 73.53,
+      "texto": "¡Él"
+    },
+    {
+      "inicio": 73.53,
+      "fin": 73.69,
+      "texto": "tiene"
+    },
+    {
+      "inicio": 73.69,
+      "fin": 74.05,
+      "texto": "amigas!"
+    },
+    {
+      "inicio": 81.63,
+      "fin": 82.07,
+      "texto": "Camilo"
+    },
+    {
+      "inicio": 82.07,
+      "fin": 82.23,
+      "texto": "ya"
+    },
+    {
+      "inicio": 82.23,
+      "fin": 82.41,
+      "texto": "no"
+    },
+    {
+      "inicio": 82.41,
+      "fin": 82.83,
+      "texto": "aguanta"
+    },
+    {
+      "inicio": 82.83,
+      "fin": 83.15,
+      "texto": "nada"
+    },
+    {
+      "inicio": 83.15,
+      "fin": 83.99,
+      "texto": "Y"
+    },
+    {
+      "inicio": 83.99,
+      "fin": 84.11,
+      "texto": "es"
+    },
+    {
+      "inicio": 84.11,
+      "fin": 84.39,
+      "texto": "Camilo"
+    },
+    {
+      "inicio": 84.39,
+      "fin": 84.57,
+      "texto": "sobre"
+    },
+    {
+      "inicio": 84.57,
+      "fin": 84.91,
+      "texto": "40"
+    },
+    {
+      "inicio": 85.45,
+      "fin": 85.89,
+      "texto": "Saben"
+    },
+    {
+      "inicio": 85.89,
+      "fin": 85.97,
+      "texto": "que"
+    },
+    {
+      "inicio": 85.97,
+      "fin": 86.47,
+      "texto": "pegaría"
+    },
+    {
+      "inicio": 86.47,
+      "fin": 86.91,
+      "texto": "full"
+    },
+    {
+      "inicio": 86.91,
+      "fin": 87.65,
+      "texto": "ahorita"
+    },
+    {
+      "inicio": 88.39,
+      "fin": 89.09,
+      "texto": "¡PASO!"
+    },
+    {
+      "inicio": 90.4,
+      "fin": 90.84,
+      "texto": "Pero"
+    },
+    {
+      "inicio": 90.84,
+      "fin": 91.2,
+      "texto": "primero,"
+    },
+    {
+      "inicio": 91.34,
+      "fin": 91.7,
+      "texto": "que"
+    },
+    {
+      "inicio": 91.7,
+      "fin": 91.86,
+      "texto": "sea"
+    },
+    {
+      "inicio": 91.86,
+      "fin": 92.06,
+      "texto": "foto"
+    },
+    {
+      "inicio": 92.06,
+      "fin": 92.24,
+      "texto": "para"
+    },
+    {
+      "inicio": 92.24,
+      "fin": 92.42,
+      "texto": "el"
+    },
+    {
+      "inicio": 92.42,
+      "fin": 92.78,
+      "texto": "pez"
+    },
+    {
+      "inicio": 93.68,
+      "fin": 94.12,
+      "texto": "Ay,"
+    },
+    {
+      "inicio": 94.12,
+      "fin": 94.28,
+      "texto": "que"
+    },
+    {
+      "inicio": 94.28,
+      "fin": 94.42,
+      "texto": "así"
+    },
+    {
+      "inicio": 94.42,
+      "fin": 94.54,
+      "texto": "no"
+    },
+    {
+      "inicio": 94.54,
+      "fin": 94.56,
+      "texto": "se"
+    },
+    {
+      "inicio": 94.56,
+      "fin": 94.74,
+      "texto": "toma"
+    },
+    {
+      "inicio": 94.74,
+      "fin": 94.9,
+      "texto": "bien"
+    },
+    {
+      "inicio": 94.9,
+      "fin": 95.04,
+      "texto": "una"
+    },
+    {
+      "inicio": 95.04,
+      "fin": 95.46,
+      "texto": "foto"
+    },
+    {
+      "inicio": 95.46,
+      "fin": 95.74,
+      "texto": "Ven,"
+    },
+    {
+      "inicio": 95.8,
+      "fin": 95.9,
+      "texto": "te"
+    },
+    {
+      "inicio": 95.9,
+      "fin": 96.38,
+      "texto": "enseño"
+    },
+    {
+      "inicio": 96.38,
+      "fin": 96.56,
+      "texto": "Si"
+    },
+    {
+      "inicio": 96.56,
+      "fin": 97.84,
+      "texto": "te"
+    },
+    {
+      "inicio": 97.84,
+      "fin": 98.12,
+      "texto": "acuerdas"
+    },
+    {
+      "inicio": 98.12,
+      "fin": 98.24,
+      "texto": "de"
+    },
+    {
+      "inicio": 98.24,
+      "fin": 98.38,
+      "texto": "mí"
+    },
+    {
+      "inicio": 98.96,
+      "fin": 99.4,
+      "texto": "Se"
+    },
+    {
+      "inicio": 99.4,
+      "fin": 99.84,
+      "texto": "conocen"
+    },
+    {
+      "inicio": 99.84,
+      "fin": 100.34,
+      "texto": "Era"
+    },
+    {
+      "inicio": 100.34,
+      "fin": 100.52,
+      "texto": "mi"
+    },
+    {
+      "inicio": 100.52,
+      "fin": 100.74,
+      "texto": "ex"
+    }
+  ]
+}

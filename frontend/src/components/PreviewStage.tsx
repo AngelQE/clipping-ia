@@ -1,7 +1,17 @@
-import { useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { KeyboardEvent, PointerEvent, RefObject } from 'react'
 import { clamp, redondear1 } from '../lib/num'
-import type { TituloVideo } from '../types'
+import type { EstiloSub, Palabra, TituloVideo } from '../types'
+
+/** Lo que necesita la vista previa para dibujar los subtítulos (solo en la pestaña Subtítulos). */
+export interface SubtitulosVista {
+  estilo: EstiloSub
+  palabras: Palabra[] | null // null = todavía cargando
+  correcciones: Record<string, string>
+  clipInicio: number
+  clipFin: number
+  onChange: (cambios: Partial<EstiloSub>) => void
+}
 
 interface Props {
   titulo: TituloVideo
@@ -10,6 +20,7 @@ interface Props {
   videoRef: RefObject<HTMLVideoElement | null>
   videoSrc: string | null
   onVideoListo: (duracion: number) => void
+  subtitulos?: SubtitulosVista | null
 }
 
 const ANCHO_REF = 1080 // el ancho del video final
@@ -29,6 +40,7 @@ export default function PreviewStage({
   videoRef,
   videoSrc,
   onVideoListo,
+  subtitulos,
 }: Props) {
   const escenaRef = useRef<HTMLDivElement>(null)
   const desfase = useRef({ x: 0, y: 0 })
@@ -123,7 +135,9 @@ export default function PreviewStage({
         onPointerUp={alSoltar}
         onPointerCancel={alSoltar}
         onKeyDown={alTeclear}
-        className="absolute max-w-[86%] cursor-grab touch-none select-none whitespace-pre-wrap wrap-break-word text-center font-bold leading-tight data-[arrastrando=true]:cursor-grabbing"
+        className={`absolute max-w-[86%] touch-none select-none whitespace-pre-wrap wrap-break-word text-center font-bold leading-tight data-[arrastrando=true]:cursor-grabbing ${
+          subtitulos ? 'pointer-events-none' : 'cursor-grab'
+        }`}
         style={{
           left: `${titulo.x}%`,
           top: `${titulo.y}%`,
@@ -138,6 +152,186 @@ export default function PreviewStage({
       >
         {titulo.texto || 'Escribe un título'}
       </div>
+
+      {subtitulos && <SubtitulosPreview {...subtitulos} videoRef={videoRef} escenaRef={escenaRef} />}
+    </div>
+  )
+}
+
+// --- Subtítulos arrastrables -------------------------------------------------------------
+
+const MUESTRA = ['Así', 'se', 'verán', 'los', 'subtítulos', 'en', 'tu', 'clip']
+const cqw = (n: number) => `${(n / ANCHO_REF) * 100}cqw`
+
+interface PalabraVista {
+  inicio: number
+  fin: number
+  texto: string // ya limpio (y en mayúsculas si corresponde)
+  crudo: string // con su puntuación, para saber dónde termina una frase
+}
+
+/** Igual que _limpiar del servidor: quita la puntuación final y aplica mayúsculas. */
+const limpiar = (texto: string, mayusculas: boolean) => {
+  const t = texto.trim().replace(/[.,;:]+$/, '')
+  return mayusculas ? t.toUpperCase() : t
+}
+
+/** Igual que _agrupar del servidor: cortan las pausas, los finales de frase y el largo. */
+function agrupar(palabras: PalabraVista[], maxPalabras: number, maxChars: number, pausa = 0.6): PalabraVista[][] {
+  const grupos: PalabraVista[][] = []
+  let actual: PalabraVista[] = []
+  for (const p of palabras) {
+    if (actual.length > 0) {
+      const ultima = actual[actual.length - 1]
+      const hayPausa = p.inicio - ultima.fin > pausa
+      const finFrase = /[.?!]$/.test(ultima.crudo)
+      const largo = [...actual, p].map((w) => w.texto).join(' ').length
+      if (hayPausa || finFrase || actual.length >= maxPalabras || largo > maxChars) {
+        grupos.push(actual)
+        actual = []
+      }
+    }
+    actual.push(p)
+  }
+  if (actual.length > 0) grupos.push(actual)
+  return grupos
+}
+
+/** El grupo que se vería en el instante t y qué palabra está sonando (-1 si no se resalta ninguna). */
+function grupoVisible(grupos: PalabraVista[][], t: number, resaltar: boolean) {
+  for (let g = 0; g < grupos.length; g++) {
+    const grupo = grupos[g]
+    const siguiente = grupos[g + 1]?.[0].inicio
+    const inicio = grupo[0].inicio
+    let fin = grupo[grupo.length - 1].fin + 0.2
+    if (siguiente !== undefined) fin = Math.min(fin, siguiente)
+    if (t >= inicio && t < Math.max(fin, inicio + 0.1)) {
+      let actual = -1
+      if (resaltar) {
+        for (let i = 0; i < grupo.length; i++) if (grupo[i].inicio <= t) actual = i
+      }
+      return { palabras: grupo, actual }
+    }
+  }
+  return null
+}
+
+function SubtitulosPreview({
+  estilo,
+  palabras,
+  correcciones,
+  clipInicio,
+  clipFin,
+  onChange,
+  videoRef,
+  escenaRef,
+}: SubtitulosVista & { videoRef: RefObject<HTMLVideoElement | null>; escenaRef: RefObject<HTMLDivElement | null> }) {
+  const [estado, setEstado] = useState({ t: 0, pausado: true })
+  const [arrastrando, setArrastrando] = useState(false)
+  const desfase = useRef(0)
+
+  // Sigue el tiempo del video; solo vuelve a dibujar cuando algo cambia
+  useEffect(() => {
+    let id = 0
+    const bucle = () => {
+      const v = videoRef.current
+      const t = v ? v.currentTime : 0
+      const pausado = v ? v.paused : true
+      setEstado((prev) => (prev.t === t && prev.pausado === pausado ? prev : { t, pausado }))
+      id = requestAnimationFrame(bucle)
+    }
+    id = requestAnimationFrame(bucle)
+    return () => cancelAnimationFrame(id)
+  }, [videoRef])
+
+  const tam = Math.max(20, Math.floor(estilo.tamano))
+  const maxChars = Math.floor(Math.max(14, Math.min(28, (ANCHO_REF * 0.88) / (tam * 0.62))))
+
+  const grupos = useMemo(() => {
+    if (!palabras) return null
+    const dentro: PalabraVista[] = []
+    for (const p of palabras) {
+      if (p.fin <= clipInicio || p.inicio >= clipFin) continue // solo las palabras que caen dentro del clip
+      const crudo = (correcciones[String(p.i)] ?? p.texto).trim()
+      const texto = limpiar(crudo, estilo.mayusculas)
+      if (texto) dentro.push({ inicio: p.inicio, fin: p.fin, texto, crudo })
+    }
+    return agrupar(dentro, Math.max(1, Math.round(estilo.max_palabras)), maxChars)
+  }, [palabras, correcciones, clipInicio, clipFin, estilo.mayusculas, estilo.max_palabras, maxChars])
+
+  const bajoPorcentaje = (clientY: number) => {
+    const r = escenaRef.current!.getBoundingClientRect()
+    return 100 - ((clientY - r.top) / r.height) * 100
+  }
+
+  const alPresionar = (e: PointerEvent<HTMLDivElement>) => {
+    e.currentTarget.setPointerCapture(e.pointerId)
+    desfase.current = bajoPorcentaje(e.clientY) - estilo.posicion
+    setArrastrando(true)
+  }
+
+  const alMover = (e: PointerEvent<HTMLDivElement>) => {
+    if (!arrastrando) return
+    onChange({ posicion: clamp(Math.round(bajoPorcentaje(e.clientY) - desfase.current), 0, 80) })
+  }
+
+  const alSoltar = () => setArrastrando(false)
+
+  const alTeclear = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return
+    e.preventDefault()
+    const paso = e.shiftKey ? 5 : 1
+    onChange({ posicion: clamp(estilo.posicion + (e.key === 'ArrowUp' ? paso : -paso), 0, 80) })
+  }
+
+  const visto = grupos ? grupoVisible(grupos, estado.t, estilo.resaltar) : null
+  const sinPalabras = !grupos || grupos.length === 0
+  // La muestra aparece al pausar (para poder arrastrar) o cuando no hay palabras; al reproducir, en silencio no hay nada
+  const esMuestra = !visto && (estado.pausado || sinPalabras)
+
+  let frase: string[]
+  let actual: number
+  if (visto) {
+    frase = visto.palabras.map((p) => p.texto)
+    actual = visto.actual
+  } else if (esMuestra) {
+    frase = MUESTRA.slice(0, Math.max(1, Math.round(estilo.max_palabras))).map((w) =>
+      estilo.mayusculas ? w.toUpperCase() : w,
+    )
+    actual = estilo.resaltar ? Math.min(1, frase.length - 1) : -1
+  } else {
+    return null
+  }
+
+  return (
+    <div
+      role="group"
+      tabIndex={0}
+      aria-label="Subtítulos. Arrastra hacia arriba o abajo, o usa las flechas arriba y abajo para moverlos."
+      data-arrastrando={arrastrando}
+      onPointerDown={alPresionar}
+      onPointerMove={alMover}
+      onPointerUp={alSoltar}
+      onPointerCancel={alSoltar}
+      onKeyDown={alTeclear}
+      className="absolute inset-x-[6%] cursor-grab touch-none select-none whitespace-nowrap text-center leading-tight data-[arrastrando=true]:cursor-grabbing"
+      style={{
+        bottom: `${estilo.posicion}%`,
+        fontFamily: estilo.fuente,
+        fontSize: cqw(estilo.tamano),
+        fontWeight: estilo.negrita ? 700 : 400,
+        color: estilo.color_texto,
+        WebkitTextStroke: `${cqw(estilo.grosor_borde * 2)} ${estilo.color_borde}`,
+        paintOrder: 'stroke fill',
+        opacity: esMuestra ? 0.65 : 1,
+      }}
+    >
+      {frase.map((p, i) => (
+        <span key={i} style={{ color: i === actual ? estilo.color_resaltado : undefined }}>
+          {p}
+          {i < frase.length - 1 ? ' ' : ''}
+        </span>
+      ))}
     </div>
   )
 }

@@ -754,6 +754,18 @@ export default function App() {
                   videoRef={videoRef}
                   videoSrc={videoSrc}
                   onVideoListo={alVideoListo}
+                  subtitulos={
+                    pestana === 'subtitulos'
+                      ? {
+                          estilo: sel.estiloSub,
+                          palabras: palabras[sel.id] ?? null,
+                          correcciones: sel.correcciones,
+                          clipInicio: sel.inicio,
+                          clipFin: sel.fin,
+                          onChange: actualizarEstilo,
+                        }
+                      : null
+                  }
                 />
               ) : (
                 <p className="text-sm text-muted">{modo === 'cargando' ? 'Cargando clips…' : 'Selecciona un clip'}</p>
@@ -813,7 +825,7 @@ export default function App() {
                 />
               ) : (
                 <>
-                  <EstiloPanel estilo={sel.estiloSub} onChange={actualizarEstilo} />
+                  <EstiloPanel estilo={sel.estiloSub} onChange={actualizarEstilo} servidor={modo === 'real'} />
                   <h3 className="mb-2 mt-6 text-xs font-medium uppercase tracking-wider text-muted">
                     Palabras del clip
                   </h3>
