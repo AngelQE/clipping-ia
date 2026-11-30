@@ -16,12 +16,15 @@
     "tamano": 36,
     "fuente": "Arial",
     "archivo_fuente": null,
-    "color_texto": "#FFFFFF",
+    "color_texto": "#ffffff",
     "color_resaltado": "#00FF00",
     "color_borde": "#000000",
     "grosor_borde": 5,
     "mayusculas": true,
-    "posicion": 27
+    "posicion": 27,
+    "negrita": true,
+    "resaltar": true,
+    "max_palabras": 4
   },
   "palabras": [
     {
@@ -1293,9 +1296,9 @@
   "estado": "pendiente",
   "estado_fecha": "2026-11-21T16:15:14",
   "titulo_video": {
-    "texto": "a",
+    "texto": "Jexs y renata reaccionan a Zack D. Films 😂",
     "x": 50.0,
-    "y": 16.0,
+    "y": 20.4,
     "tamano": 64.0
   }
 }

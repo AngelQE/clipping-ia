@@ -5,7 +5,7 @@ import os
 from core.transcripcion import transcribir, liberar_modelo, MODELO_WHISPER
 from core.selector import elegir_momentos
 from core.selector_unidades import elegir_momentos_por_unidades
-from core.cortador import cortar_clips, a_segundos
+from core.cortador import cortar_clips, a_segundos, Cancelado
 from core.llm import liberar_ollama
 
 NOMBRES_IDIOMA = {"es": "español", "en": "inglés", "pt": "portugués",
@@ -50,14 +50,26 @@ def _contexto_con_idioma(contexto, idioma):
 def procesar_video(ruta_video, tipo="auto", contexto="", formato="borroso", duracion=None,
                    max_clips=5, motor="unidades", relleno_antes=2.5, relleno_despues=2.5,
                    subtitulos=True, idioma=None, forzar=False, estilo_sub=None,
-                   titulo_en_video=None):
-    """Proceso completo para UN video. idioma=None lo detecta; forzar=True ignora la caché."""
+                   titulo_en_video=None, avance=None, cancelar=None):
+    """Proceso completo para UN video. idioma=None lo detecta; forzar=True ignora la caché.
+    avance: función opcional que recibe un texto con la etapa en curso.
+    cancelar: threading.Event opcional. Se revisa entre etapas: una etapa ya empezada
+    (por ejemplo Whisper) no se interrumpe, la cancelación se nota cuando termina."""
+
+    def paso(texto):
+        if cancelar is not None and cancelar.is_set():
+            raise Cancelado()
+        if avance is not None:
+            avance(texto)
+
+    paso("Transcribiendo el audio…")
     segmentos, idioma = _transcribir_con_cache(ruta_video, idioma, forzar)
     if not segmentos:
         print("[Pipeline] No se detectó voz en el video.")
         return []
     contexto = _contexto_con_idioma(contexto, idioma)
 
+    paso("Eligiendo los mejores momentos…")
     if motor == "unidades":
         clips = elegir_momentos_por_unidades(
             segmentos, max_clips=max_clips, tipo=tipo, contexto=contexto, duracion=duracion,
@@ -67,6 +79,8 @@ def procesar_video(ruta_video, tipo="auto", contexto="", formato="borroso", dura
         clips = elegir_momentos(segmentos, max_clips=max_clips, tipo=tipo,
                                 contexto=contexto, duracion=duracion)
     liberar_ollama()
+
+    paso("Cortando los clips y creando los subtítulos…")
     archivos = cortar_clips(ruta_video, clips, formato=formato, subtitulos=subtitulos,
                             idioma=idioma, estilo_sub=estilo_sub, titulo_en_video=titulo_en_video)
     if subtitulos:

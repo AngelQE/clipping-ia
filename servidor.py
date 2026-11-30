@@ -16,10 +16,12 @@ from pydantic import BaseModel
 
 from core.cortador import Cancelado, regenerar_clip
 from core.subtitulos import ESTILO_DEFECTO
+from procesos import router as router_procesos
 
 CARPETA_SALIDA = "salida"
 
 app = FastAPI(title="Clipping IA")
+app.include_router(router_procesos)
 
 
 # --- Regeneración en segundo plano ---------------------------------------------------------
