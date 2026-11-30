@@ -1,13 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ChangeEvent, ReactNode } from 'react'
-import { Check, RefreshCw, Save, Undo2, Upload, X } from 'lucide-react'
-import { cambiarEstado, cancelarTrabajo, guardarClip, listarClips, listarPalabras, listarTrabajos } from './api'
+import { Check, Plus, RefreshCw, Save, Undo2, Upload, X } from 'lucide-react'
+import { cambiarEstado, cancelarProceso, cancelarTrabajo, guardarClip, listarClips, listarPalabras, listarTrabajos } from './api'
 import EstiloPanel from './components/EstiloPanel'
 import PalabrasEditor from './components/PalabrasEditor'
 import PreviewStage from './components/PreviewStage'
 import Timeline from './components/Timeline'
 import TituloPanel from './components/TituloPanel'
 import { clipsDemo } from './demo'
+import NuevoVideo from './components/NuevoVideo'
+import { useProcesos } from './hooks/useProcesos'
 import { clamp } from './lib/num'
 import { formatTime } from './lib/time'
 import { useAncho } from './lib/useAncho'
@@ -78,6 +80,7 @@ export default function App() {
   const [aviso, setAviso] = useState<{ tipo: 'ok' | 'error' | 'info'; texto: string } | null>(null)
   const [pestana, setPestana] = useState<'titulo' | 'subtitulos'>('titulo')
   const [palabras, setPalabras] = useState<Record<string, Palabra[]>>({})
+  const [nuevoAbierto, setNuevoAbierto] = useState(false)
 
   const videoRef = useRef<HTMLVideoElement>(null)
   const archivoRef = useRef<HTMLInputElement>(null)
@@ -142,6 +145,46 @@ export default function App() {
   useEffect(() => {
     cargar()
   }, [cargar])
+
+  // Suma a la lista los clips que acaba de crear un video procesado, sin tocar lo que ya editaste
+  const incorporarNuevos = useCallback(() => {
+    listarClips()
+      .then((lista) => {
+        setClips((prev) => {
+          const existentes = new Set(prev.map((c) => c.id))
+          return [...prev, ...lista.filter((c) => !existentes.has(c.id))]
+        })
+        setBase((prev) => ({
+          ...prev,
+          ...Object.fromEntries(lista.filter((c) => !(c.id in prev)).map((c) => [c.id, c])),
+        }))
+        setSelId((actual) => actual ?? lista[0]?.id ?? null)
+      })
+      .catch(() => {})
+  }, [])
+
+  const { activos: procesosActivos, refrescar: refrescarProcesos } = useProcesos(modo === 'real', (p) => {
+    if (p.estado === 'listo') {
+      incorporarNuevos()
+      setAviso({
+        tipo: 'ok',
+        texto: `Video procesado: ${p.clips.length} ${p.clips.length === 1 ? 'clip nuevo' : 'clips nuevos'}`,
+      })
+    } else if (p.estado === 'error') {
+      setAviso({ tipo: 'error', texto: p.mensaje })
+    } else if (p.estado === 'cancelado') {
+      setAviso({ tipo: 'info', texto: 'Proceso cancelado' })
+    }
+  })
+
+  const cancelarVideo = async (id: string) => {
+    try {
+      await cancelarProceso(id)
+    } catch {
+      // si no se pudo avisar, el proceso seguirá por su cuenta
+    }
+    await refrescarProcesos().catch(() => {})
+  }
 
   // Mientras haya regeneraciones activas, se consulta al servidor cada segundo
   const hayActivos = Object.keys(trabajos).length > 0
@@ -304,6 +347,7 @@ export default function App() {
   })
   useEffect(() => {
     const alTeclear = (e: KeyboardEvent) => {
+      if (document.querySelector('dialog[open]')) return
       const objetivo = e.target as HTMLElement
       const escribiendo =
         ['INPUT', 'TEXTAREA', 'SELECT'].includes(objetivo.tagName) || objetivo.isContentEditable
@@ -405,6 +449,36 @@ export default function App() {
         </div>
 
         <div className="ml-auto flex items-center gap-2">
+          {procesosActivos.length > 0 && (
+            <span role="status" className="flex items-center gap-2 text-sm text-muted">
+              <Spinner />
+              <span className="max-w-64 truncate">{procesosActivos[0].mensaje}</span>
+              {procesosActivos.length > 1 && (
+                <span className="tnum text-xs">+{procesosActivos.length - 1} en cola</span>
+              )}
+              <button
+                type="button"
+                onClick={() => void cancelarVideo(procesosActivos[0].id)}
+                aria-label="Cancelar el proceso del video"
+                title="Cancelar este proceso"
+                className="press rounded p-1 hover:bg-raised hover:text-white"
+              >
+                <X size={14} aria-hidden />
+              </button>
+            </span>
+          )}
+
+          <button
+            type="button"
+            onClick={() => setNuevoAbierto(true)}
+            disabled={modo !== 'real'}
+            className={`${BOTON_BORDE} border-accent text-accent`}
+          >
+            <Plus size={15} aria-hidden />
+            Nuevo video
+          </button>
+
+          <span className="mx-1 h-5 w-px bg-line" aria-hidden />
           <span
             role="status"
             aria-live="polite"
@@ -763,6 +837,12 @@ export default function App() {
           )}
         </section>
       </div>
+      {nuevoAbierto && (
+        <NuevoVideo
+          onCerrar={() => setNuevoAbierto(false)}
+          onLanzado={() => void refrescarProcesos().catch(() => {})}
+        />
+      )}
     </div>
   )
 }

@@ -1,11 +1,40 @@
 import type { Clip, Estado, Palabra, Trabajo } from './types'
 
+export type EstadoProceso = 'en_cola' | 'procesando' | 'listo' | 'error' | 'cancelado'
+
+/** Un video que se está procesando (o ya se procesó) en el servidor. */
+export interface ProcesoVideo {
+  id: string
+  nombre: string
+  estado: EstadoProceso
+  mensaje: string
+  clips: string[]
+  creado: string
+}
+
+export interface VideoLocal {
+  nombre: string
+  bytes: number
+}
+
+/** El "detail" de un error de FastAPI puede ser texto o una lista de errores de validación. */
+function textoDeError(detalle: unknown): string {
+  if (typeof detalle === 'string') return detalle
+  if (Array.isArray(detalle)) {
+    return detalle
+      .map((d) => (d && typeof d === 'object' && 'msg' in d ? String((d as { msg: unknown }).msg) : ''))
+      .filter(Boolean)
+      .join(' · ')
+  }
+  return ''
+}
+
 async function pedir<T>(url: string, opciones?: RequestInit): Promise<T> {
   const r = await fetch(url, opciones)
   if (!r.ok) {
     let detalle = ''
     try {
-      detalle = (await r.json()).detail ?? ''
+      detalle = textoDeError((await r.json()).detail)
     } catch {
       // la respuesta no traía un JSON con el motivo
     }
@@ -53,3 +82,46 @@ export const cancelarTrabajo = (id: string) =>
 
 export const cambiarEstado = (id: string, estado: Estado) =>
   pedir<Clip>(`/api/clips/${enc(id)}/estado`, POST_JSON({ estado }))
+
+// --- Procesar videos nuevos (procesos.py) ---
+
+export const listarVideos = () => pedir<VideoLocal[]>('/api/videos')
+
+export const procesarVideo = (cuerpo: unknown) => pedir<ProcesoVideo>('/api/procesar', POST_JSON(cuerpo))
+
+export const listarProcesos = () => pedir<ProcesoVideo[]>('/api/procesos')
+
+export const cancelarProceso = (id: string) =>
+  pedir<{ cancelado: boolean }>(`/api/procesos/${enc(id)}/cancelar`, { method: 'POST' })
+
+/** Sube un archivo con barra de progreso (fetch no informa del avance de una subida, XMLHttpRequest sí). */
+export function subirVideo(
+  archivo: File,
+  alAvanzar: (enviado: number, total: number) => void,
+  senal?: AbortSignal,
+): Promise<VideoLocal> {
+  return new Promise((ok, fallo) => {
+    const xhr = new XMLHttpRequest()
+    xhr.open('PUT', `/api/videos/subir?nombre=${enc(archivo.name)}`)
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable) alAvanzar(e.loaded, e.total)
+    }
+    xhr.onload = () => {
+      if (xhr.status >= 200 && xhr.status < 300) {
+        ok(JSON.parse(xhr.responseText) as VideoLocal)
+        return
+      }
+      let detalle = ''
+      try {
+        detalle = textoDeError(JSON.parse(xhr.responseText).detail)
+      } catch {
+        // sin motivo en la respuesta
+      }
+      fallo(new Error(detalle || `Error ${xhr.status}`))
+    }
+    xhr.onerror = () => fallo(new Error('Se perdió la conexión con el servidor'))
+    xhr.onabort = () => fallo(new DOMException('Subida cancelada', 'AbortError'))
+    senal?.addEventListener('abort', () => xhr.abort())
+    xhr.send(archivo)
+  })
+}

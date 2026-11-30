@@ -59,3 +59,24 @@ button, [role="button"] {
     transform: scale(0.98);
   }
 }
+
+/* Ventana "Nuevo video": aparece con un leve zoom, solo si no pediste menos movimiento */
+@media (prefers-reduced-motion: no-preference) {
+  dialog.modal[open] {
+    animation: aparecer 180ms var(--ease-out-strong);
+  }
+  dialog.modal[open]::backdrop {
+    animation: velo 180ms ease-out;
+  }
+}
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+@keyframes velo {
+  from {
+    opacity: 0;
+  }
+}
