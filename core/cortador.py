@@ -4,6 +4,8 @@ import re
 import shutil
 import subprocess
 
+from core.pausa import esperar_si_pausado
+from core.transcripcion import liberar_modelo
 from core.subtitulos import crear_ass
 from core.ajustes import estilo_para_clips_nuevos
 
@@ -189,6 +191,12 @@ def _guardar_datos(ruta_json, datos):
     with open(ruta_json, "w", encoding="utf-8") as f:
         json.dump(datos, f, ensure_ascii=False, indent=2)
 
+def _soltar_gpu() -> None:
+    try:
+        liberar_modelo()
+    except Exception:
+        pass
+
 
 def cortar_clips(ruta_video, clips, carpeta_salida="salida", formato="borroso",
                  subtitulos=False, idioma=None, estilo_sub=None, margen=6.0,
@@ -203,6 +211,7 @@ def cortar_clips(ruta_video, clips, carpeta_salida="salida", formato="borroso",
 
     archivos = []
     for i, c in enumerate(clips, 1):
+        esperar_si_pausado(None, _soltar_gpu)  # en pausa suelta la GPU; Whisper se recarga solo al seguir
         destino = os.path.join(carpeta_salida, f"{i:02d}_{_nombre_seguro(c['titulo'])}.mp4")
         palabras_abs, ventana, palabras_clip = [], None, None
         titulo_cfg = _config_titulo(titulo_en_video, c["titulo"])

@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 from pydantic import BaseModel, Field
-
+from core.pausa import hay_pausa, pausar, seguir
 from core.ajustes import borrar_estilo_predeterminado, estilo_predeterminado, guardar_estilo_predeterminado
 
 router = APIRouter()
@@ -36,3 +36,20 @@ def guardar_estilo(datos: EstiloEntrada):
 @router.delete("/api/ajustes/estilo-sub")
 def restaurar_estilo():
     return borrar_estilo_predeterminado()
+
+class PausaEntrada(BaseModel):
+    en_pausa: bool
+
+
+@router.get("/api/pausa")
+def leer_pausa():
+    return {"en_pausa": hay_pausa()}
+
+
+@router.post("/api/pausa")
+def cambiar_pausa(datos: PausaEntrada):
+    if datos.en_pausa:
+        pausar()
+    else:
+        seguir()
+    return {"en_pausa": hay_pausa()}

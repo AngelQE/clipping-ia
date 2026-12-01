@@ -14,6 +14,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
+from core.pausa import esperar_si_pausado
 from core.cortador import Cancelado, regenerar_clip
 from core.subtitulos import ESTILO_DEFECTO
 from procesos import router as router_procesos

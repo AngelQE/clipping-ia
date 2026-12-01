@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ChangeEvent, ReactNode } from 'react'
-import { Check, Plus, RefreshCw, Save, Undo2, Upload, X } from 'lucide-react'
+import { Check, Pause, Play, Plus, RefreshCw, Save, Undo2, Upload, X } from 'lucide-react'
 import { cambiarEstado, cancelarProceso, cancelarTrabajo, guardarClip, listarClips, listarPalabras, listarTrabajos } from './api'
 import EstiloPanel from './components/EstiloPanel'
 import PalabrasEditor from './components/PalabrasEditor'
@@ -14,6 +14,7 @@ import { clamp } from './lib/num'
 import { formatTime } from './lib/time'
 import { useAncho } from './lib/useAncho'
 import type { Clip, EstiloSub, Estado, Palabra, TituloVideo, Trabajo } from './types'
+import { usePausa } from './hooks/usePausa'
 
 type Modo = 'cargando' | 'real' | 'demo' | 'error'
 type Filtro = 'todos' | Estado
@@ -175,9 +176,17 @@ export default function App() {
     } else if (p.estado === 'cancelado') {
       setAviso({ tipo: 'info', texto: 'Proceso cancelado' })
     }
-  })
+  })   // ← el bloque de useProcesos termina AQUÍ
 
-  const cancelarVideo = async (id: string) => {
+  // ↓↓↓ AQUÍ va el 9c, fuera de la función de arriba ↓↓↓
+  const { enPausa, ocupada: pausaOcupada, alternar: alternarPausa } = usePausa(modo === 'real')
+
+  const cambiarPausa = () =>
+    void alternarPausa().catch((e: unknown) =>
+      setAviso({ tipo: 'error', texto: e instanceof Error ? e.message : 'No se pudo cambiar la pausa' }),
+    )
+
+  const cancelarVideo = async (id: string) => {   // ← esta función ya existía
     try {
       await cancelarProceso(id)
     } catch {
@@ -451,8 +460,12 @@ export default function App() {
         <div className="ml-auto flex items-center gap-2">
           {procesosActivos.length > 0 && (
             <span role="status" className="flex items-center gap-2 text-sm text-muted">
-              <Spinner />
-              <span className="max-w-64 truncate">{procesosActivos[0].mensaje}</span>
+              {procesosActivos[0].mensaje.startsWith('En pausa') ? <Pause size={14} aria-hidden /> : <Spinner />}
+              <span className="max-w-64 truncate">
+                {enPausa && !procesosActivos[0].mensaje.startsWith('En pausa')
+                  ? `Pausando al terminar la etapa: ${procesosActivos[0].mensaje}`
+                  : procesosActivos[0].mensaje}
+              </span>
               {procesosActivos.length > 1 && (
                 <span className="tnum text-xs">+{procesosActivos.length - 1} en cola</span>
               )}
@@ -467,6 +480,18 @@ export default function App() {
               </button>
             </span>
           )}
+
+          <button
+            type="button"
+            onClick={cambiarPausa}
+            disabled={modo !== 'real' || pausaOcupada}
+            aria-pressed={enPausa}
+            title={enPausa ? 'Seguir con el trabajo' : 'Pausar: la GPU descansa al terminar la etapa actual'}
+            className={`${BOTON_BORDE} ${enPausa ? 'border-accent bg-raised text-accent' : ''}`}
+          >
+            {enPausa ? <Play size={15} aria-hidden /> : <Pause size={15} aria-hidden />}
+            {enPausa ? 'Seguir' : 'Pausar'}
+          </button>
 
           <button
             type="button"

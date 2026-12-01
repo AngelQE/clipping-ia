@@ -2,6 +2,7 @@ import hashlib
 import json
 import os
 
+from core.pausa import esperar_si_pausado
 from core.transcripcion import transcribir, liberar_modelo, MODELO_WHISPER
 from core.selector import elegir_momentos
 from core.selector_unidades import elegir_momentos_por_unidades
@@ -57,6 +58,9 @@ def procesar_video(ruta_video, tipo="auto", contexto="", formato="borroso", dura
     (por ejemplo Whisper) no se interrumpe, la cancelación se nota cuando termina."""
 
     def paso(texto):
+        # Punto de control: si hay pausa se espera aquí (entre etapas la GPU ya está suelta)
+        al_esperar = (lambda: avance(f"En pausa (la GPU descansa). Seguirá con: {texto}")) if avance else None
+        esperar_si_pausado(cancelar, al_esperar)
         if cancelar is not None and cancelar.is_set():
             raise Cancelado()
         if avance is not None:

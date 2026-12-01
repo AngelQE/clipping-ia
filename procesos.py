@@ -12,6 +12,7 @@ from urllib.parse import urlparse
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
 
+from core.pausa import esperar_si_pausado
 from core.cortador import Cancelado, a_segundos, cortar_clips
 from core.descarga import descargar
 from core.llm import liberar_ollama
@@ -156,6 +157,8 @@ def _duracion_video(ruta: str) -> float:
 
 
 def _ejecutar(p: Proceso, e: ProcesarEntrada, c: dict) -> None:
+    # Si hay pausa, el proceso espera su turno aquí: sigue "en cola" y se puede cancelar
+    esperar_si_pausado(p.cancelar, lambda: setattr(p, "mensaje", "En pausa (la GPU descansa)"))
     with LOCK:
         if p.cancelar.is_set():  # se canceló mientras esperaba en la cola
             p.estado, p.mensaje = "cancelado", "Cancelado antes de empezar"
@@ -165,7 +168,10 @@ def _ejecutar(p: Proceso, e: ProcesarEntrada, c: dict) -> None:
     def decir(texto: str) -> None:
         p.mensaje = texto
 
-    def revisar() -> None:
+    def revisar(siguiente: str = "") -> None:
+        """Punto de control entre pasos: espera si hay pausa y sale si se canceló."""
+        aviso = "En pausa (la GPU descansa)" + (f". Seguirá con: {siguiente}" if siguiente else "")
+        esperar_si_pausado(p.cancelar, lambda: decir(aviso))
         if p.cancelar.is_set():
             raise Cancelado()
 
@@ -176,7 +182,7 @@ def _ejecutar(p: Proceso, e: ProcesarEntrada, c: dict) -> None:
             ruta = descargar(o.url, CARPETA_VIDEOS, o.desde_min, o.hasta_min)
             if not ruta:
                 raise RuntimeError("No se pudo descargar el video (mira el mensaje en la consola del servidor)")
-            revisar()
+            revisar("Procesando el video…")
         else:
             ruta = os.path.join(CARPETA_VIDEOS, o.archivo)
         base = os.path.splitext(os.path.basename(ruta))[0]
@@ -203,7 +209,7 @@ def _ejecutar(p: Proceso, e: ProcesarEntrada, c: dict) -> None:
             else:
                 clips = [{"inicio": a, "fin": b, "titulo": f"{base} rango {i}"}
                          for i, (a, b) in enumerate(c["rangos"], 1)]
-            revisar()
+            revisar("Procesando el video…")
             decir("Cortando los clips…")
             archivos = cortar_clips(ruta, clips, formato=e.formato, subtitulos=e.subtitulos,
                                     idioma=c["idioma"], estilo_sub=c["estilo"],

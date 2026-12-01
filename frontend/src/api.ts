@@ -139,3 +139,9 @@ export const guardarEstiloPredeterminado = (estilo: EstiloSub) =>
 
 export const restaurarEstiloPredeterminado = () =>
   pedir<EstiloSub>('/api/ajustes/estilo-sub', { method: 'DELETE' })
+
+// --- Pausa (para que la GPU descanse) ---
+
+export const estadoPausa = () => pedir<{ en_pausa: boolean }>('/api/pausa')
+
+export const ponerPausa = (en_pausa: boolean) => pedir<{ en_pausa: boolean }>('/api/pausa', POST_JSON({ en_pausa }))
