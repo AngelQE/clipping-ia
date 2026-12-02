@@ -1,7 +1,9 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 from core.pausa import hay_pausa, pausar, seguir
 from core.ajustes import borrar_estilo_predeterminado, estilo_predeterminado, guardar_estilo_predeterminado
+from core import recursos
+from core.ajustes import borrar_marca_predeterminada, guardar_marca_predeterminada, marca_predeterminada
 
 router = APIRouter()
 
@@ -53,3 +55,28 @@ def cambiar_pausa(datos: PausaEntrada):
     else:
         seguir()
     return {"en_pausa": hay_pausa()}
+
+class MarcaEntrada(BaseModel):
+    archivo: str = Field(min_length=1, max_length=120)
+    x: float = Field(ge=0, le=100)
+    y: float = Field(ge=0, le=100)
+    escala: float = Field(ge=2, le=100)
+    opacidad: float = Field(ge=0, le=1)
+
+
+@router.get("/api/ajustes/marca")
+def leer_marca():
+    return {"marca": marca_predeterminada()}
+
+
+@router.put("/api/ajustes/marca")
+def guardar_marca(datos: MarcaEntrada):
+    if recursos.ruta_de("marcas", datos.archivo) is None:
+        raise HTTPException(422, "Esa imagen no está en tu biblioteca de marcas")
+    return {"marca": guardar_marca_predeterminada(datos.model_dump())}
+
+
+@router.delete("/api/ajustes/marca")
+def quitar_marca():
+    borrar_marca_predeterminada()
+    return {"marca": None}

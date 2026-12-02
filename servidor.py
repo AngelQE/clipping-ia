@@ -12,19 +12,21 @@ from urllib.parse import quote
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
-from core.pausa import esperar_si_pausado
 from core.cortador import Cancelado, regenerar_clip
 from core.subtitulos import ESTILO_DEFECTO
 from procesos import router as router_procesos
 from rutas_ajustes import router as router_ajustes
+from rutas_recursos import router as router_recursos
 
 CARPETA_SALIDA = "salida"
 
 app = FastAPI(title="Clipping IA")
 app.include_router(router_procesos)
 app.include_router(router_ajustes)
+app.include_router(router_recursos)
+
 
 # --- Regeneración en segundo plano ---------------------------------------------------------
 
@@ -104,6 +106,7 @@ def _a_clip(clip_id: str, d: dict) -> dict:
     inicio, fin = d["inicio"], d["fin"]
     ventana = d.get("ventana") or [max(0.0, inicio - 6), fin + 6]
     t = d.get("titulo_video") or {}
+    m = d.get("marca_agua") or {}
     return {
         "id": clip_id,
         "titulo": d.get("titulo", clip_id),
@@ -124,6 +127,14 @@ def _a_clip(clip_id: str, d: dict) -> dict:
             "y": _num(t.get("y"), 16),
             "tamano": _num(t.get("tamano"), 64),
         },
+        "marcaAgua": {
+            "visible": bool(m),
+            "archivo": m.get("archivo", ""),
+            "x": _num(m.get("x"), 82.0),
+            "y": _num(m.get("y"), 12.0),
+            "escala": _num(m.get("escala"), 18.0),
+            "opacidad": _num(m.get("opacidad"), 0.8),
+        },
     }
 
 
@@ -138,6 +149,14 @@ class TituloEntrada(BaseModel):
     tamano: float = 64.0
 
 
+class MarcaEntrada(BaseModel):
+    visible: bool = True
+    archivo: str = Field("", max_length=120)
+    x: float = Field(82.0, ge=0, le=100)
+    y: float = Field(12.0, ge=0, le=100)
+    escala: float = Field(18.0, ge=2, le=100)
+    opacidad: float = Field(0.8, ge=0, le=1)
+
 class GuardarEntrada(BaseModel):
     inicio: float
     fin: float
@@ -145,6 +164,7 @@ class GuardarEntrada(BaseModel):
     aprobar: bool = False  # si es True, el clip se aprueba al terminar de regenerarse
     estiloSub: dict | None = None
     correcciones: dict[str, str] = {}
+    marcaAgua: MarcaEntrada | None = None  # si no se manda, la marca del clip no se toca
 
 class EstadoEntrada(BaseModel):
     estado: Literal["pendiente", "aprobado", "descartado"]
@@ -153,7 +173,7 @@ class EstadoEntrada(BaseModel):
 # --- Trabajo en segundo plano -------------------------------------------------------------
 
 
-def _ejecutar(trabajo: Trabajo, ruta: str, datos: GuardarEntrada, titulo, estilo, correcciones) -> None:
+def _ejecutar(trabajo: Trabajo, ruta: str, datos: GuardarEntrada, titulo, estilo, correcciones, extra) -> None:
     """Corre en el hilo de render: regenera el clip y, si se pidió, lo aprueba al terminar."""
     with TRABAJOS_LOCK:
         if trabajo.evento.is_set():  # se canceló mientras esperaba en la cola
@@ -171,6 +191,7 @@ def _ejecutar(trabajo: Trabajo, ruta: str, datos: GuardarEntrada, titulo, estilo
                 fin=datos.fin,
                 titulo_en_video=titulo,
                 cancelar=trabajo.evento,
+                **extra,
             )
             if not ok:
                 trabajo.estado = "error"
@@ -231,6 +252,14 @@ def guardar_clip(clip_id: str, datos: GuardarEntrada):
     # Solo se aceptan opciones de estilo conocidas; la ruta de una fuente no se acepta desde la interfaz
     estilo = {k: v for k, v in (datos.estiloSub or {}).items() if k in ESTILO_DEFECTO and k != "archivo_fuente"}
     correcciones = {int(k): v for k, v in datos.correcciones.items() if k.isdigit() and v.strip()}
+    extra = {}
+    m = datos.marcaAgua
+    if m is not None:
+        extra["marca_agua"] = (
+            {"archivo": m.archivo, "x": m.x, "y": m.y, "escala": m.escala, "opacidad": m.opacidad}
+            if m.visible and m.archivo
+            else False  # False = quitar la marca
+        )
 
     with TRABAJOS_LOCK:
         previo = TRABAJOS.get(clip_id)
@@ -239,7 +268,7 @@ def guardar_clip(clip_id: str, datos: GuardarEntrada):
         trabajo = Trabajo(clip_id, datos.aprobar)
         TRABAJOS[clip_id] = trabajo
 
-    EJECUTOR.submit(_ejecutar, trabajo, ruta, datos, titulo, estilo, correcciones)
+    EJECUTOR.submit(_ejecutar, trabajo, ruta, datos, titulo, estilo, correcciones, extra)
     return _info(trabajo)
 
 

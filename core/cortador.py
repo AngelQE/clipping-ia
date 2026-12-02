@@ -7,7 +7,7 @@ import subprocess
 from core.pausa import esperar_si_pausado
 from core.transcripcion import liberar_modelo
 from core.subtitulos import crear_ass
-from core.ajustes import estilo_para_clips_nuevos
+from core.ajustes import estilo_para_clips_nuevos, marca_para_clips_nuevos, normalizar_marca
 
 FILTROS = {
     "original": None,
@@ -118,11 +118,25 @@ def _borrar(ruta):
         pass
 
 
+def _ruta_marca(marca):
+    """Ruta segura de la imagen de la marca dentro de recursos/marcas, o None si no existe."""
+    if not marca or not marca.get("archivo"):
+        return None
+    nombre = os.path.basename(marca["archivo"])
+    ruta = os.path.join("recursos", "marcas", nombre)
+    if os.path.isfile(ruta):
+        return ruta
+    print(f"[Cortador] No encuentro la marca de agua '{nombre}': el clip se hace sin marca.")
+    return None
+
+
 def _renderizar(ruta_video, inicio, fin, destino, formato, palabras=None, estilo_sub=None,
-                n=0, titulo=None, cancelar=None):
-    """Corta un clip con ffmpeg, con subtítulos y/o título quemados (tiempos de las palabras relativos al clip).
+                n=0, titulo=None, cancelar=None, marca=None):
+    """Corta un clip con ffmpeg, con subtítulos, título y/o marca de agua quemados
+    (tiempos de las palabras relativos al clip).
     Escribe primero en un archivo temporal y solo si todo sale bien reemplaza el clip anterior:
     un fallo o una cancelación nunca dañan el clip que ya existe.
+    marca: None o {"archivo", "x", "y", "escala", "opacidad"} (x e y en %, escala en % del ancho).
     cancelar: un threading.Event. Si se activa, se detiene ffmpeg y se lanza Cancelado."""
     vf = FILTROS.get(formato)
     if palabras or titulo:
@@ -136,10 +150,31 @@ def _renderizar(ruta_video, inicio, fin, destino, formato, palabras=None, estilo
                 filtro_ass += f":fontsdir={carpeta_fuentes}"
             vf = f"{vf},{filtro_ass}" if vf else filtro_ass
 
+    ruta_marca = _ruta_marca(marca)
+
     temporal = os.path.splitext(destino)[0] + ".tmp.mp4"
-    comando = ["ffmpeg", "-y", "-ss", f"{inicio:.3f}", "-i", ruta_video, "-t", f"{fin - inicio:.3f}"]
-    if vf:
+    comando = ["ffmpeg", "-y", "-ss", f"{inicio:.3f}", "-i", ruta_video]
+    if ruta_marca:
+        comando += ["-i", ruta_marca]
+    comando += ["-t", f"{fin - inicio:.3f}"]
+
+    if ruta_marca:
+        # Dos entradas: el video (0) y la imagen (1). La imagen se escala, se hace transparente y se superpone
+        ancho_video, _ = _resolucion_salida(ruta_video, formato)
+        ancho_marca = max(16, int(ancho_video * float(marca.get("escala", 18)) / 100))
+        ancho_marca -= ancho_marca % 2
+        opacidad = min(1.0, max(0.0, float(marca.get("opacidad", 0.8))))
+        x, y = float(marca.get("x", 82)), float(marca.get("y", 12))
+        base = f"[0:v]{vf}[base]" if vf else "[0:v]null[base]"
+        grafo = (
+            f"{base};"
+            f"[1:v]format=rgba,scale={ancho_marca}:-2,colorchannelmixer=aa={opacidad:.3f}[wm];"
+            f"[base][wm]overlay=x=W*{x:.2f}/100-w/2:y=H*{y:.2f}/100-h/2[salida]"
+        )
+        comando += ["-filter_complex", grafo, "-map", "[salida]", "-map", "0:a?"]
+    elif vf:
         comando += ["-vf", vf]
+
     comando += ["-c:v", "libx264", "-preset", "fast", "-crf", "20",
                 "-c:a", "aac", "-loglevel", "error", temporal]
 
@@ -200,12 +235,13 @@ def _soltar_gpu() -> None:
 
 def cortar_clips(ruta_video, clips, carpeta_salida="salida", formato="borroso",
                  subtitulos=False, idioma=None, estilo_sub=None, margen=6.0,
-                 titulo_en_video=None):
+                 titulo_en_video=None, marca_agua=None):
     """Corta cada clip. formato: original | recorte | borroso.
     margen: segundos de ventana de seguridad antes y después de cada clip (se transcriben una sola vez).
     titulo_en_video: None | True (título generado) | "texto" | {estilo...}"""
     os.makedirs(carpeta_salida, exist_ok=True)
     estilo_sub = estilo_para_clips_nuevos(estilo_sub)  # el clip guarda su estilo completo, no solo lo que cambiaste
+    marca_cfg = marca_para_clips_nuevos(marca_agua)  # None = tu marca predeterminada; False = sin marca
     if subtitulos:
         from core.transcripcion import transcribir_palabras  # import tardío: carga Whisper solo si hace falta
 
@@ -229,7 +265,7 @@ def cortar_clips(ruta_video, clips, carpeta_salida="salida", formato="borroso",
             _informe_cobertura(i, palabras_clip, c["fin"] - c["inicio"])
 
         if not _renderizar(ruta_video, c["inicio"], c["fin"], destino, formato,
-                           palabras_clip, estilo_sub, i, titulo_cfg):
+                           palabras_clip, estilo_sub, i, titulo_cfg, marca=marca_cfg):
             continue
 
         _guardar_datos(os.path.splitext(destino)[0] + ".json", {
@@ -240,6 +276,7 @@ def cortar_clips(ruta_video, clips, carpeta_salida="salida", formato="borroso",
             "ventana": ventana,              # rango con palabras disponibles (tiempos del video original)
             "titulo": c["titulo"],
             "titulo_video": titulo_cfg,      # título que se muestra dentro del video (o None)
+            "marca_agua": marca_cfg,         # imagen de recursos/marcas y dónde va (o None)
             "razon": c.get("razon", ""),
             "puntaje": c.get("puntaje"),
             "tipo": c.get("tipo"),
@@ -262,7 +299,7 @@ def mostrar_palabras(ruta_json):
 
 
 def regenerar_clip(ruta_json, correcciones=None, estilo_sub=None, inicio=None, fin=None,
-                   mover_inicio=0.0, mover_fin=0.0, titulo_en_video=_SIN_CAMBIO, cancelar=None):
+                   mover_inicio=0.0, mover_fin=0.0, titulo_en_video=_SIN_CAMBIO, marca_agua=_SIN_CAMBIO, cancelar=None):
     """Vuelve a crear un clip desde el video original, sin transcribir de nuevo.
     correcciones: {12: "palabra correcta"} (por número) o {"palabra mala": "palabra buena"}.
     estilo_sub: solo lo que quieras cambiar, por ejemplo {"tamano": 48}.
@@ -291,6 +328,8 @@ def regenerar_clip(ruta_json, correcciones=None, estilo_sub=None, inicio=None, f
         datos["estilo_sub"] = {**datos.get("estilo_sub", {}), **estilo_sub}
     if titulo_en_video is not _SIN_CAMBIO:
         datos["titulo_video"] = _config_titulo(titulo_en_video, datos["titulo"])
+    if marca_agua is not _SIN_CAMBIO:
+        datos["marca_agua"] = normalizar_marca(marca_agua)  # False o vacío = quitarla
 
     nuevo_inicio = inicio if inicio is not None else datos["inicio"] + mover_inicio
     nuevo_fin = fin if fin is not None else datos["fin"] + mover_fin
@@ -307,7 +346,7 @@ def regenerar_clip(ruta_json, correcciones=None, estilo_sub=None, inicio=None, f
     palabras_clip = _palabras_del_tramo(palabras, nuevo_inicio, nuevo_fin) if palabras else None
     ok = _renderizar(datos["video"], nuevo_inicio, nuevo_fin, datos["archivo"], datos["formato"],
                      palabras_clip, datos.get("estilo_sub"), n=0, titulo=datos.get("titulo_video"),
-                     cancelar=cancelar)
+                     marca=datos.get("marca_agua"), cancelar=cancelar)
     if ok:
         datos["inicio"], datos["fin"], datos["palabras"] = round(nuevo_inicio, 3), round(nuevo_fin, 3), palabras
         _guardar_datos(ruta_json, datos)

@@ -209,7 +209,7 @@ def _ejecutar(p: Proceso, e: ProcesarEntrada, c: dict) -> None:
             else:
                 clips = [{"inicio": a, "fin": b, "titulo": f"{base} rango {i}"}
                          for i, (a, b) in enumerate(c["rangos"], 1)]
-            revisar("Procesando el video…")
+            revisar("Cortando los clips…")
             decir("Cortando los clips…")
             archivos = cortar_clips(ruta, clips, formato=e.formato, subtitulos=e.subtitulos,
                                     idioma=c["idioma"], estilo_sub=c["estilo"],
