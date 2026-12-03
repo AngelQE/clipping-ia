@@ -1401,9 +1401,9 @@
   ],
   "marca_agua": {
     "archivo": "marca_prueba.png",
-    "x": 82.0,
-    "y": 12.0,
-    "escala": 18.0,
-    "opacidad": 0.8
+    "x": 50.0,
+    "y": 65.4,
+    "escala": 42.0,
+    "opacidad": 0.52
   }
 }

@@ -32,6 +32,7 @@ interface Props {
   onVideoListo: (duracion: number) => void
   subtitulos?: SubtitulosVista | null
   marca?: MarcaVista | null
+formato?: 'original' | 'recorte' | 'borroso'
 }
 
 const ANCHO_REF = 1080 // el ancho del video final
@@ -53,6 +54,7 @@ export default function PreviewStage({
   onVideoListo,
   subtitulos,
   marca,
+  formato,
 }: Props) {
   const escenaRef = useRef<HTMLDivElement>(null)
   const desfase = useRef({ x: 0, y: 0 })
@@ -104,13 +106,22 @@ export default function PreviewStage({
 
   const trazo = `${((GROSOR_BORDE * 2) / ANCHO_REF) * 100}cqw`
 
+  const llenaCuadro = formato === 'recorte' || formato === 'original'
   return (
     <div
       ref={escenaRef}
-      className="relative aspect-9/16 h-full max-h-full max-w-full overflow-hidden rounded-xl border border-line bg-[radial-gradient(ellipse_at_top,#1d2735,#07090d)] @container"
+      className={`relative overflow-hidden rounded-xl border border-line bg-[radial-gradient(ellipse_at_top,#1d2735,#07090d)] @container ${
+        formato === 'original' ? 'aspect-video max-h-full w-full' : 'aspect-9/16 h-full max-h-full max-w-full'
+      }`}
     >
-      {/* Donde va el video, igual que en el formato borroso */}
-      <div className="absolute inset-x-0 top-1/2 aspect-video -translate-y-1/2 bg-black">
+      {/* Dónde va el video: recorte = llena el cuadro; original = tal cual; borroso = centrado sobre el fondo */}
+      <div
+        className={
+          llenaCuadro
+            ? 'absolute inset-0 bg-black'
+            : 'absolute inset-x-0 top-1/2 aspect-video -translate-y-1/2 bg-black'
+        }
+      >
         {videoSrc ? (
           <video
             ref={videoRef}
@@ -118,7 +129,7 @@ export default function PreviewStage({
             playsInline
             preload="auto"
             onLoadedMetadata={(e) => onVideoListo(e.currentTarget.duration)}
-            className="h-full w-full object-contain"
+            className={`h-full w-full ${formato === 'recorte' ? 'object-cover' : 'object-contain'}`}
           />
         ) : (
           <div className="flex h-full items-center justify-center bg-[#222c3a] text-xs text-muted">

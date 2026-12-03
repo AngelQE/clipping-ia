@@ -120,6 +120,7 @@ def _a_clip(clip_id: str, d: dict) -> dict:
         "estiloSub": {**ESTILO_DEFECTO, **(d.get("estilo_sub") or {})},
         "fps": _fps(d["video"]) if d.get("video") else None,
         "videoUrl": f"/media/fuente/{quote(clip_id)}",
+        "formato": d.get("formato", "borroso"),
         "tituloVideo": {
             "visible": bool(t),
             "texto": t.get("texto") or d.get("titulo", ""),

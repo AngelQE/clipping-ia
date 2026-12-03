@@ -52,6 +52,7 @@ export interface Clip {
   videoUrl: string // vacío en la demostración
   tituloVideo: TituloVideo
   marcaAgua?: MarcaAgua
+  formato?: 'original' | 'recorte' | 'borroso'
   estiloSub: EstiloSub
   correcciones: Record<string, string> // palabras corregidas aún sin guardar: posición -> texto nuevo
 }

@@ -803,6 +803,7 @@ export default function App() {
                     activa: pestana === 'marca',
                     onChange: actualizarMarca,
                   }}
+                  formato={sel.formato}
                 />
               ) : (
                 <p className="text-sm text-muted">{modo === 'cargando' ? 'Cargando clips…' : 'Selecciona un clip'}</p>
