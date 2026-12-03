@@ -1,4 +1,4 @@
-import type { Clip, EstiloSub, Estado, Palabra, Trabajo } from './types'
+import type { Clip, EstiloSub, Estado, MarcaAgua, Palabra, Trabajo } from './types'
 
 export type EstadoProceso = 'en_cola' | 'procesando' | 'listo' | 'error' | 'cancelado'
 
@@ -145,3 +145,39 @@ export const restaurarEstiloPredeterminado = () =>
 export const estadoPausa = () => pedir<{ en_pausa: boolean }>('/api/pausa')
 
 export const ponerPausa = (en_pausa: boolean) => pedir<{ en_pausa: boolean }>('/api/pausa', POST_JSON({ en_pausa }))
+
+// --- Biblioteca de recursos (marcas de agua, fuentes, videos de relleno) ---
+
+export type TipoRecurso = 'marcas' | 'fuentes' | 'relleno'
+
+export interface Recurso {
+  nombre: string
+  bytes: number
+}
+
+/** La marca que se guarda como predeterminada (sin "visible": si existe, se usa). */
+export type MarcaGuardada = Omit<MarcaAgua, 'visible'>
+
+export const listarRecursos = (tipo: TipoRecurso) => pedir<Recurso[]>(`/api/recursos/${tipo}`)
+
+export const urlRecurso = (tipo: TipoRecurso, nombre: string) => `/media/recurso/${tipo}/${enc(nombre)}`
+
+export const subirRecurso = (tipo: TipoRecurso, archivo: File) =>
+  pedir<Recurso>(`/api/recursos/${tipo}/subir?nombre=${enc(archivo.name)}`, { method: 'PUT', body: archivo })
+
+export const borrarRecurso = (tipo: TipoRecurso, nombre: string) =>
+  pedir<{ borrado: boolean }>(`/api/recursos/${tipo}/${enc(nombre)}`, { method: 'DELETE' })
+
+// --- Marca de agua predeterminada (ajustes.json en el servidor) ---
+
+export const cargarMarcaPredeterminada = () => pedir<{ marca: MarcaGuardada | null }>('/api/ajustes/marca')
+
+export const guardarMarcaPredeterminada = (marca: MarcaGuardada) =>
+  pedir<{ marca: MarcaGuardada | null }>('/api/ajustes/marca', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(marca),
+  })
+
+export const quitarMarcaPredeterminada = () =>
+  pedir<{ marca: MarcaGuardada | null }>('/api/ajustes/marca', { method: 'DELETE' })

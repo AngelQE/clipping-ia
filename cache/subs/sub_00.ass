@@ -8,6 +8,7 @@ ScaledBorderAndShadow: yes
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
 Style: Default,Arial,56,&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,5,0,2,64,64,518,1
+Style: Titulo,Arial,64,&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,6,0,8,64,64,307,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -270,3 +271,4 @@ Dialogue: 0,0:01:51.86,0:01:52.26,Default,,0,0,0,,{\c&H00FFFF&}¡NO{\c&HFFFFFF&}
 Dialogue: 0,0:01:52.26,0:01:52.62,Default,,0,0,0,,¡NO {\c&H00FFFF&}NO{\c&HFFFFFF&} NO!
 Dialogue: 0,0:01:52.62,0:01:53.04,Default,,0,0,0,,¡NO NO {\c&H00FFFF&}NO!{\c&HFFFFFF&}
 Dialogue: 0,0:01:53.90,0:01:54.54,Default,,0,0,0,,{\c&H00FFFF&}¡JODER!{\c&HFFFFFF&}
+Dialogue: 1,0:00:00.00,0:01:54.34,Titulo,,0,0,0,,{\an5\pos(540,533)\fad(250,0)}Intento de robar un tren,\Ncarajo

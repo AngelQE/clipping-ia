@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { KeyboardEvent, PointerEvent, RefObject } from 'react'
+import { urlRecurso } from '../api'
 import { clamp, redondear1 } from '../lib/num'
-import type { EstiloSub, Palabra, TituloVideo } from '../types'
+import type { EstiloSub, MarcaAgua, Palabra, TituloVideo } from '../types'
 
 /** Lo que necesita la vista previa para dibujar los subtítulos (solo en la pestaña Subtítulos). */
 export interface SubtitulosVista {
@@ -13,6 +14,15 @@ export interface SubtitulosVista {
   onChange: (cambios: Partial<EstiloSub>) => void
 }
 
+
+/** La marca de agua en la vista previa: siempre se ve si está activa; solo se arrastra en la pestaña Marca. */
+export interface MarcaVista {
+  datos: MarcaAgua
+  activa: boolean
+  onChange: (cambios: Partial<MarcaAgua>) => void
+}
+
+
 interface Props {
   titulo: TituloVideo
   onChange: (cambios: Partial<TituloVideo>) => void
@@ -21,6 +31,7 @@ interface Props {
   videoSrc: string | null
   onVideoListo: (duracion: number) => void
   subtitulos?: SubtitulosVista | null
+  marca?: MarcaVista | null
 }
 
 const ANCHO_REF = 1080 // el ancho del video final
@@ -41,6 +52,7 @@ export default function PreviewStage({
   videoSrc,
   onVideoListo,
   subtitulos,
+  marca,
 }: Props) {
   const escenaRef = useRef<HTMLDivElement>(null)
   const desfase = useRef({ x: 0, y: 0 })
@@ -136,7 +148,7 @@ export default function PreviewStage({
         onPointerCancel={alSoltar}
         onKeyDown={alTeclear}
         className={`absolute max-w-[86%] touch-none select-none whitespace-pre-wrap wrap-break-word text-center font-bold leading-tight data-[arrastrando=true]:cursor-grabbing ${
-          subtitulos ? 'pointer-events-none' : 'cursor-grab'
+          subtitulos || marca?.activa ? 'pointer-events-none' : 'cursor-grab'
         }`}
         style={{
           left: `${titulo.x}%`,
@@ -154,6 +166,9 @@ export default function PreviewStage({
       </div>
 
       {subtitulos && <SubtitulosPreview {...subtitulos} videoRef={videoRef} escenaRef={escenaRef} />}
+      {marca && marca.datos.visible && marca.datos.archivo && (
+        <MarcaPreview {...marca} escenaRef={escenaRef} />
+      )}
     </div>
   )
 }
@@ -333,5 +348,91 @@ function SubtitulosPreview({
         </span>
       ))}
     </div>
+  )
+}
+
+// --- Marca de agua arrastrable ---------------------------------------------------------------
+
+function MarcaPreview({
+  datos,
+  activa,
+  onChange,
+  escenaRef,
+}: MarcaVista & { escenaRef: RefObject<HTMLDivElement | null> }) {
+  const desfase = useRef({ x: 0, y: 0 })
+  const [arrastrando, setArrastrando] = useState(false)
+  const [guiaCentro, setGuiaCentro] = useState(false)
+
+  const aPorcentaje = (clientX: number, clientY: number) => {
+    const r = escenaRef.current!.getBoundingClientRect()
+    return {
+      x: ((clientX - r.left) / r.width) * 100,
+      y: ((clientY - r.top) / r.height) * 100,
+    }
+  }
+
+  const alPresionar = (e: PointerEvent<HTMLDivElement>) => {
+    e.currentTarget.setPointerCapture(e.pointerId)
+    const p = aPorcentaje(e.clientX, e.clientY)
+    desfase.current = { x: p.x - datos.x, y: p.y - datos.y }
+    setArrastrando(true)
+  }
+
+  const alMover = (e: PointerEvent<HTMLDivElement>) => {
+    if (!arrastrando) return
+    const p = aPorcentaje(e.clientX, e.clientY)
+    let x = clamp(p.x - desfase.current.x, 0, 100)
+    const y = clamp(p.y - desfase.current.y, 0, 100)
+    const centrado = Math.abs(x - 50) < 1.5 // imán al centro
+    if (centrado) x = 50
+    setGuiaCentro(centrado)
+    onChange({ x: redondear1(x), y: redondear1(y) })
+  }
+
+  const alSoltar = () => {
+    setArrastrando(false)
+    setGuiaCentro(false)
+  }
+
+  const alTeclear = (e: KeyboardEvent<HTMLDivElement>) => {
+    const mov = movimientos[e.key]
+    if (!mov) return
+    e.preventDefault()
+    const paso = e.shiftKey ? 5 : 0.5
+    onChange({
+      x: redondear1(clamp(datos.x + mov[0] * paso, 0, 100)),
+      y: redondear1(clamp(datos.y + mov[1] * paso, 0, 100)),
+    })
+  }
+
+  return (
+    <>
+      {guiaCentro && <div className="pointer-events-none absolute inset-y-0 left-1/2 w-px bg-accent" />}
+      <div
+        role="group"
+        tabIndex={activa ? 0 : -1}
+        aria-label="Marca de agua. Arrastra o usa las flechas del teclado para moverla."
+        data-arrastrando={arrastrando}
+        onPointerDown={activa ? alPresionar : undefined}
+        onPointerMove={activa ? alMover : undefined}
+        onPointerUp={activa ? alSoltar : undefined}
+        onPointerCancel={activa ? alSoltar : undefined}
+        onKeyDown={activa ? alTeclear : undefined}
+        className={`absolute touch-none select-none ${
+          activa
+            ? 'cursor-grab outline-1 outline-dashed outline-accent/70 data-[arrastrando=true]:cursor-grabbing'
+            : 'pointer-events-none'
+        }`}
+        style={{
+          left: `${datos.x}%`,
+          top: `${datos.y}%`,
+          width: `${datos.escala}%`,
+          transform: 'translate(-50%, -50%)',
+          opacity: datos.opacidad,
+        }}
+      >
+        <img src={urlRecurso('marcas', datos.archivo)} alt="" draggable={false} className="block h-auto w-full" />
+      </div>
+    </>
   )
 }

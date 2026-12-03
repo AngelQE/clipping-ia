@@ -8,6 +8,15 @@ export interface TituloVideo {
   tamano: number // píxeles en un video de 1080 de ancho (igual que en el backend)
 }
 
+export interface MarcaAgua {
+  visible: boolean // si la marca se muestra dentro del video
+  archivo: string // nombre de la imagen en tu biblioteca de marcas (vacío = ninguna)
+  x: number // % del ancho: centro de la marca
+  y: number // % del alto: centro de la marca
+  escala: number // % del ancho del video
+  opacidad: number // 0 (invisible) a 1 (sólida)
+}
+
 export interface EstiloSub {
   fuente: string
   tamano: number
@@ -42,6 +51,7 @@ export interface Clip {
   fps?: number | null // cuadros por segundo reales, si el servidor los conoce
   videoUrl: string // vacío en la demostración
   tituloVideo: TituloVideo
+  marcaAgua?: MarcaAgua
   estiloSub: EstiloSub
   correcciones: Record<string, string> // palabras corregidas aún sin guardar: posición -> texto nuevo
 }

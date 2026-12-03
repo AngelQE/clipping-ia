@@ -3,17 +3,19 @@ import type { ChangeEvent, ReactNode } from 'react'
 import { Check, Pause, Play, Plus, RefreshCw, Save, Undo2, Upload, X } from 'lucide-react'
 import { cambiarEstado, cancelarProceso, cancelarTrabajo, guardarClip, listarClips, listarPalabras, listarTrabajos } from './api'
 import EstiloPanel from './components/EstiloPanel'
+import MarcaPanel from './components/MarcaPanel'
 import PalabrasEditor from './components/PalabrasEditor'
 import PreviewStage from './components/PreviewStage'
 import Timeline from './components/Timeline'
 import TituloPanel from './components/TituloPanel'
 import { clipsDemo } from './demo'
+import { MARCA_NINGUNA } from './marcaDefecto'
 import NuevoVideo from './components/NuevoVideo'
 import { useProcesos } from './hooks/useProcesos'
 import { clamp } from './lib/num'
 import { formatTime } from './lib/time'
 import { useAncho } from './lib/useAncho'
-import type { Clip, EstiloSub, Estado, Palabra, TituloVideo, Trabajo } from './types'
+import type { Clip, EstiloSub, Estado, MarcaAgua, Palabra, TituloVideo, Trabajo } from './types'
 import { usePausa } from './hooks/usePausa'
 
 type Modo = 'cargando' | 'real' | 'demo' | 'error'
@@ -28,7 +30,7 @@ const NOMBRE: Record<Filtro, string> = {
   descartado: 'Descartados',
 }
 
-const firma = (c: Clip) => JSON.stringify([c.inicio, c.fin, c.tituloVideo, c.estiloSub, c.correcciones])
+const firma = (c: Clip) => JSON.stringify([c.inicio, c.fin, c.tituloVideo, c.estiloSub, c.correcciones, c.marcaAgua])
 const recortar = (texto: string, max = 40) => (texto.length > max ? `${texto.slice(0, max - 1)}…` : texto)
 const espera = (ms: number) => new Promise((ok) => setTimeout(ok, ms))
 
@@ -79,7 +81,7 @@ export default function App() {
   const [trabajos, setTrabajos] = useState<Record<string, Trabajo>>({}) // regeneraciones en marcha, por clip
   const [cancelando, setCancelando] = useState<Record<string, boolean>>({})
   const [aviso, setAviso] = useState<{ tipo: 'ok' | 'error' | 'info'; texto: string } | null>(null)
-  const [pestana, setPestana] = useState<'titulo' | 'subtitulos'>('titulo')
+  const [pestana, setPestana] = useState<'titulo' | 'subtitulos' | 'marca'>('titulo')
   const [palabras, setPalabras] = useState<Record<string, Palabra[]>>({})
   const [nuevoAbierto, setNuevoAbierto] = useState(false)
 
@@ -251,6 +253,11 @@ export default function App() {
   const actualizarEstilo = (cambios: Partial<EstiloSub>) => {
     if (!sel) return
     actualizarClip({ estiloSub: { ...sel.estiloSub, ...cambios } })
+  }
+
+  const actualizarMarca = (cambios: Partial<MarcaAgua>) => {
+    if (!sel) return
+    actualizarClip({ marcaAgua: { ...(sel.marcaAgua ?? MARCA_NINGUNA), ...cambios } })
   }
 
   const corregirPalabra = (i: number, texto: string | null) => {
@@ -791,6 +798,11 @@ export default function App() {
                         }
                       : null
                   }
+                  marca={{
+                    datos: sel.marcaAgua ?? MARCA_NINGUNA,
+                    activa: pestana === 'marca',
+                    onChange: actualizarMarca,
+                  }}
                 />
               ) : (
                 <p className="text-sm text-muted">{modo === 'cargando' ? 'Cargando clips…' : 'Selecciona un clip'}</p>
@@ -824,8 +836,8 @@ export default function App() {
               <h2 className="text-xs font-medium uppercase tracking-wider text-muted">Por qué se eligió</h2>
               <p className="mb-5 mt-1.5 text-sm leading-relaxed">{sel.razon || 'Sin explicación guardada.'}</p>
 
-              <div role="tablist" aria-label="Ajustes" className="mb-4 grid grid-cols-2 gap-1 rounded-lg bg-bg p-1 text-sm">
-                {(['titulo', 'subtitulos'] as const).map((p) => (
+              <div role="tablist" aria-label="Ajustes" className="mb-4 grid grid-cols-3 gap-1 rounded-lg bg-bg p-1 text-sm">
+                {(['titulo', 'subtitulos', 'marca'] as const).map((p) => (
                   <button
                     key={p}
                     type="button"
@@ -836,19 +848,29 @@ export default function App() {
                       pestana === p ? 'bg-raised text-white' : 'text-muted hover:text-white'
                     }`}
                   >
-                    {p === 'titulo' ? 'Título' : 'Subtítulos'}
+                    {p === 'titulo' ? 'Título' : p === 'subtitulos' ? 'Subtítulos' : 'Marca'}
                   </button>
                 ))}
               </div>
 
-              {pestana === 'titulo' ? (
+              {pestana === 'titulo' && (
                 <TituloPanel
                   titulo={sel.tituloVideo}
                   onChange={actualizarTitulo}
                   zonasSeguras={zonasSeguras}
                   onZonasSeguras={setZonasSeguras}
                 />
-              ) : (
+              )}
+
+              {pestana === 'marca' && (
+                <MarcaPanel
+                  marca={sel.marcaAgua ?? MARCA_NINGUNA}
+                  onChange={actualizarMarca}
+                  servidor={modo === 'real'}
+                />
+              )}
+
+              {pestana === 'subtitulos' && (
                 <>
                   <EstiloPanel estilo={sel.estiloSub} onChange={actualizarEstilo} servidor={modo === 'real'} />
                   <h3 className="mb-2 mt-6 text-xs font-medium uppercase tracking-wider text-muted">
