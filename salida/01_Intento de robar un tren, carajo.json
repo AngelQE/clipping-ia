@@ -8,7 +8,12 @@
     183.48
   ],
   "titulo": "Intento de robar un tren, carajo",
-  "titulo_video": null,
+  "titulo_video": {
+    "texto": "Intento de robar un tren, carajo",
+    "x": 50.0,
+    "y": 27.8,
+    "tamano": 64.0
+  },
   "razon": "El clip muestra una situación absurda y exagerada de intentar robar un tren, con comentarios llenos de ironía, frustración y humor. El jugador describe claramente la acción y su reacción al fracaso, sin necesidad de conocer el juego. El tono es divertido y el momento tiene un remate con un chiste sobre el riesgo y la salud.",
   "puntaje": 9.0,
   "tipo": "gameplay",
