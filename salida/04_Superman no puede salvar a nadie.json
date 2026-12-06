@@ -11,7 +11,7 @@
   "titulo_video": null,
   "razon": "El creador reacciona a una narración absurda donde Superman no puede controlar sus poderes y termina causando más daño que salvando. La reacción es intensa y crítica, destacando la ironía de la situación. El remate es un comentario ingenioso sobre la falta de habilidades de Superman.",
   "puntaje": 9.0,
-  "formato": "borroso",
+  "formato": "recorte",
   "idioma": "es",
   "estilo_sub": {},
   "palabras": [
@@ -1860,5 +1860,10 @@
       "fin": 671.6,
       "texto": "nada"
     }
-  ]
+  ],
+  "recorte_manual": {
+    "x": 0,
+    "y": 100,
+    "zoom": 1
+  }
 }

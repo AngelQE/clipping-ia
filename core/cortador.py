@@ -23,6 +23,40 @@ FILTROS = {
 _SIN_CAMBIO = object()
 
 
+def normalizar_recorte(valor):
+    """None/False/vacío -> None (el recorte centrado de siempre).
+    dict -> {"x", "y", "zoom"}: x e y son el centro de la ventana 9:16 sobre el video original
+    (en %, de 0 a 100); zoom 1 = la ventana más grande posible, 2 = el doble de cerca."""
+    if not valor or not isinstance(valor, dict):
+        return None
+
+    def _num(clave, defecto, minimo, maximo):
+        try:
+            n = float(valor.get(clave, defecto))
+        except (TypeError, ValueError):
+            n = defecto
+        return min(maximo, max(minimo, n))
+
+    return {
+        "x": round(_num("x", 50, 0, 100), 2),
+        "y": round(_num("y", 50, 0, 100), 2),
+        "zoom": round(_num("zoom", 1, 1, 4), 3),
+    }
+
+
+def _filtro_formato(formato, recorte_manual=None):
+    """Filtro de ffmpeg del formato. En 'recorte' con recorte manual usa esa ventana."""
+    if formato == "recorte" and recorte_manual:
+        r = normalizar_recorte(recorte_manual)
+        return (
+            f"crop=w='ih*9/16/{r['zoom']}':h='ih/{r['zoom']}':"
+            f"x='max(0,min(iw-ow,iw*{r['x']}/100-ow/2))':"
+            f"y='max(0,min(ih-oh,ih*{r['y']}/100-oh/2))',"
+            "scale=1080:1920"
+        )
+    return FILTROS.get(formato)
+
+
 def formatear_tiempo(segundos):
     s = int(segundos)
     return f"{s // 60:02d}:{s % 60:02d}"
@@ -131,14 +165,14 @@ def _ruta_marca(marca):
 
 
 def _renderizar(ruta_video, inicio, fin, destino, formato, palabras=None, estilo_sub=None,
-                n=0, titulo=None, cancelar=None, marca=None):
+                n=0, titulo=None, cancelar=None, marca=None, recorte_manual=None):
     """Corta un clip con ffmpeg, con subtítulos, título y/o marca de agua quemados
     (tiempos de las palabras relativos al clip).
     Escribe primero en un archivo temporal y solo si todo sale bien reemplaza el clip anterior:
     un fallo o una cancelación nunca dañan el clip que ya existe.
     marca: None o {"archivo", "x", "y", "escala", "opacidad"} (x e y en %, escala en % del ancho).
     cancelar: un threading.Event. Si se activa, se detiene ffmpeg y se lanza Cancelado."""
-    vf = FILTROS.get(formato)
+    vf = _filtro_formato(formato, recorte_manual)
     if palabras or titulo:
         os.makedirs("cache/subs", exist_ok=True)
         ancho, alto = _resolucion_salida(ruta_video, formato)
@@ -299,7 +333,8 @@ def mostrar_palabras(ruta_json):
 
 
 def regenerar_clip(ruta_json, correcciones=None, estilo_sub=None, inicio=None, fin=None,
-                   mover_inicio=0.0, mover_fin=0.0, titulo_en_video=_SIN_CAMBIO, marca_agua=_SIN_CAMBIO, cancelar=None):
+                   mover_inicio=0.0, mover_fin=0.0, titulo_en_video=_SIN_CAMBIO, marca_agua=_SIN_CAMBIO,
+                   recorte_manual=_SIN_CAMBIO, cancelar=None):
     """Vuelve a crear un clip desde el video original, sin transcribir de nuevo.
     correcciones: {12: "palabra correcta"} (por número) o {"palabra mala": "palabra buena"}.
     estilo_sub: solo lo que quieras cambiar, por ejemplo {"tamano": 48}.
@@ -330,6 +365,10 @@ def regenerar_clip(ruta_json, correcciones=None, estilo_sub=None, inicio=None, f
         datos["titulo_video"] = _config_titulo(titulo_en_video, datos["titulo"])
     if marca_agua is not _SIN_CAMBIO:
         datos["marca_agua"] = normalizar_marca(marca_agua)  # False o vacío = quitarla
+    if recorte_manual is not _SIN_CAMBIO:
+        datos["recorte_manual"] = normalizar_recorte(recorte_manual)  # False o vacío = recorte centrado
+        if datos["recorte_manual"]:
+            datos["formato"] = "recorte"   # un recorte manual solo tiene sentido en formato "recorte"
 
     nuevo_inicio = inicio if inicio is not None else datos["inicio"] + mover_inicio
     nuevo_fin = fin if fin is not None else datos["fin"] + mover_fin
@@ -346,7 +385,8 @@ def regenerar_clip(ruta_json, correcciones=None, estilo_sub=None, inicio=None, f
     palabras_clip = _palabras_del_tramo(palabras, nuevo_inicio, nuevo_fin) if palabras else None
     ok = _renderizar(datos["video"], nuevo_inicio, nuevo_fin, datos["archivo"], datos["formato"],
                      palabras_clip, datos.get("estilo_sub"), n=0, titulo=datos.get("titulo_video"),
-                     marca=datos.get("marca_agua"), cancelar=cancelar)
+                     marca=datos.get("marca_agua"), cancelar=cancelar,
+                     recorte_manual=datos.get("recorte_manual"))
     if ok:
         datos["inicio"], datos["fin"], datos["palabras"] = round(nuevo_inicio, 3), round(nuevo_fin, 3), palabras
         _guardar_datos(ruta_json, datos)
