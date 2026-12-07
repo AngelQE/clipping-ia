@@ -5,4 +5,4 @@ from core.cortador import regenerar_clip
 RUTA = "salida/04_Superman no puede salvar a nadie.json"
 
 # x=25: la ventana se corre hacia la izquierda. zoom=1.5: se acerca un poco.
-regenerar_clip(RUTA, recorte_manual={"x": 0, "y": 150, "zoom": -3.5})
+regenerar_clip(RUTA, recorte_manual={"x": 150, "y": 0, "zoom": 1.0})

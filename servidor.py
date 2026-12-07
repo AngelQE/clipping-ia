@@ -107,6 +107,7 @@ def _a_clip(clip_id: str, d: dict) -> dict:
     ventana = d.get("ventana") or [max(0.0, inicio - 6), fin + 6]
     t = d.get("titulo_video") or {}
     m = d.get("marca_agua") or {}
+    r = d.get("recorte_manual") or {}
     return {
         "id": clip_id,
         "titulo": d.get("titulo", clip_id),
@@ -136,8 +137,13 @@ def _a_clip(clip_id: str, d: dict) -> dict:
             "escala": _num(m.get("escala"), 18.0),
             "opacidad": _num(m.get("opacidad"), 0.8),
         },
+        "recorteManual": {
+            "activo": bool(r),
+            "x": _num(r.get("x"), 50.0),
+            "y": _num(r.get("y"), 50.0),
+            "zoom": _num(r.get("zoom"), 1.0),
+        },
     }
-
 
 # --- Modelos de entrada -------------------------------------------------------------------
 
@@ -158,6 +164,14 @@ class MarcaEntrada(BaseModel):
     escala: float = Field(18.0, ge=2, le=100)
     opacidad: float = Field(0.8, ge=0, le=1)
 
+
+class RecorteEntrada(BaseModel):
+    activo: bool = False
+    x: float = Field(50.0, ge=0, le=100)
+    y: float = Field(50.0, ge=0, le=100)
+    zoom: float = Field(1.0, ge=1, le=4)
+
+
 class GuardarEntrada(BaseModel):
     inicio: float
     fin: float
@@ -166,6 +180,7 @@ class GuardarEntrada(BaseModel):
     estiloSub: dict | None = None
     correcciones: dict[str, str] = {}
     marcaAgua: MarcaEntrada | None = None  # si no se manda, la marca del clip no se toca
+    recorteManual: RecorteEntrada | None = None  # si no se manda, el recorte del clip no se toca
 
 class EstadoEntrada(BaseModel):
     estado: Literal["pendiente", "aprobado", "descartado"]
@@ -261,6 +276,9 @@ def guardar_clip(clip_id: str, datos: GuardarEntrada):
             if m.visible and m.archivo
             else False  # False = quitar la marca
         )
+    r = datos.recorteManual
+    if r is not None:
+        extra["recorte_manual"] = {"x": r.x, "y": r.y, "zoom": r.zoom} if r.activo else False  # False = recorte centrado
 
     with TRABAJOS_LOCK:
         previo = TRABAJOS.get(clip_id)

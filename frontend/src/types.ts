@@ -17,6 +17,13 @@ export interface MarcaAgua {
   opacidad: number // 0 (invisible) a 1 (sólida)
 }
 
+export interface RecorteManual {
+  activo: boolean // si se usa un recorte manual (si no, el recorte centrado de siempre)
+  x: number // % del ancho del video original: centro de la ventana vertical
+  y: number // % del alto del video original: centro de la ventana
+  zoom: number // 1 = la ventana más grande posible; 2 = el doble de cerca (máximo 4)
+}
+
 export interface EstiloSub {
   fuente: string
   tamano: number
@@ -53,6 +60,7 @@ export interface Clip {
   tituloVideo: TituloVideo
   marcaAgua?: MarcaAgua
   formato?: 'original' | 'recorte' | 'borroso'
+  recorteManual?: RecorteManual
   estiloSub: EstiloSub
   correcciones: Record<string, string> // palabras corregidas aún sin guardar: posición -> texto nuevo
 }

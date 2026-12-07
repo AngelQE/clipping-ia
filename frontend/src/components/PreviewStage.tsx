@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type { KeyboardEvent, PointerEvent, RefObject } from 'react'
+import type { KeyboardEvent, PointerEvent, RefObject, WheelEvent } from 'react'
 import { urlRecurso } from '../api'
 import { clamp, redondear1 } from '../lib/num'
-import type { EstiloSub, MarcaAgua, Palabra, TituloVideo } from '../types'
+import type { EstiloSub, MarcaAgua, Palabra, RecorteManual, TituloVideo } from '../types'
 
 /** Lo que necesita la vista previa para dibujar los subtítulos (solo en la pestaña Subtítulos). */
 export interface SubtitulosVista {
@@ -22,6 +22,12 @@ export interface MarcaVista {
   onChange: (cambios: Partial<MarcaAgua>) => void
 }
 
+/** El recorte manual en la vista previa: siempre se ve si está activo; solo se mueve en la pestaña Encuadre. */
+export interface EncuadreVista {
+  datos: RecorteManual
+  activa: boolean
+  onChange: (cambios: Partial<RecorteManual>) => void
+}
 
 interface Props {
   titulo: TituloVideo
@@ -32,11 +38,28 @@ interface Props {
   onVideoListo: (duracion: number) => void
   subtitulos?: SubtitulosVista | null
   marca?: MarcaVista | null
-formato?: 'original' | 'recorte' | 'borroso'
+  encuadre?: EncuadreVista | null
+  formato?: 'original' | 'recorte' | 'borroso'
 }
 
 const ANCHO_REF = 1080 // el ancho del video final
 const GROSOR_BORDE = 6 // píxeles de contorno, en referencia 1080
+
+const ZOOM_MAX = 4
+const RECORTE_BASE: RecorteManual = { activo: true, x: 50, y: 50, zoom: 1 }
+
+/** Lo que se está viendo ahora: el recorte activo, o el centrado de siempre si no hay uno. */
+const recorteActual = (r: RecorteManual): RecorteManual => (r.activo ? r : RECORTE_BASE)
+
+/** Dónde queda el video dentro del cuadro vertical (todo en % del cuadro, que siempre es 9:16).
+ *  Es la misma cuenta que hace el filtro "crop" del servidor: la ventana nunca se sale del video. */
+function geometriaRecorte(r: RecorteManual, aspecto: number) {
+  const ancho = r.zoom * aspecto * (16 / 9) * 100 // ancho del video
+  const alto = r.zoom * 100 // alto del video
+  const izq = clamp((ancho * r.x) / 100 - 50, 0, Math.max(0, ancho - 100)) // cuánto se corre a la izquierda
+  const arriba = clamp((alto * r.y) / 100 - 50, 0, Math.max(0, alto - 100)) // cuánto se corre hacia arriba
+  return { ancho, alto, izq, arriba }
+}
 
 const movimientos: Record<string, [number, number]> = {
   ArrowLeft: [-1, 0],
@@ -54,12 +77,14 @@ export default function PreviewStage({
   onVideoListo,
   subtitulos,
   marca,
+  encuadre,
   formato,
 }: Props) {
   const escenaRef = useRef<HTMLDivElement>(null)
   const desfase = useRef({ x: 0, y: 0 })
   const [arrastrando, setArrastrando] = useState(false)
   const [guiaCentro, setGuiaCentro] = useState(false)
+  const [aspecto, setAspecto] = useState<number | null>(null) // ancho / alto del video original
 
   const aPorcentaje = (clientX: number, clientY: number) => {
     const r = escenaRef.current!.getBoundingClientRect()
@@ -107,6 +132,77 @@ export default function PreviewStage({
   const trazo = `${((GROSOR_BORDE * 2) / ANCHO_REF) * 100}cqw`
 
   const llenaCuadro = formato === 'recorte' || formato === 'original'
+
+  // Si hay recorte manual activo, dónde se dibuja el video (si no, queda el recorte centrado de siempre)
+  const geo =
+    formato === 'recorte' && encuadre?.datos.activo && aspecto
+      ? geometriaRecorte(encuadre.datos, aspecto)
+      : null
+
+  // Encuadre: clic = centrar ahí · arrastrar = mover el video · rueda = zoom hacia el cursor
+  const agarre = useRef<{ x: number; y: number; izq: number; arriba: number; movido: boolean } | null>(null)
+
+  const alPresionarEncuadre = (e: PointerEvent<HTMLDivElement>) => {
+    if (!encuadre || !aspecto) return
+    e.currentTarget.setPointerCapture(e.pointerId)
+    const g = geometriaRecorte(recorteActual(encuadre.datos), aspecto)
+    agarre.current = { x: e.clientX, y: e.clientY, izq: g.izq, arriba: g.arriba, movido: false }
+  }
+
+  const alMoverEncuadre = (e: PointerEvent<HTMLDivElement>) => {
+    const a = agarre.current
+    if (!a || !encuadre || !aspecto) return
+    if (!a.movido && Math.hypot(e.clientX - a.x, e.clientY - a.y) < 4) return // todavía es un clic
+    a.movido = true
+    const r = escenaRef.current!.getBoundingClientRect()
+    const actual = recorteActual(encuadre.datos)
+    const g = geometriaRecorte(actual, aspecto)
+    // Agarras el video y se va con el ratón, así que la ventana se mueve al revés
+    const izq = clamp(a.izq - ((e.clientX - a.x) / r.width) * 100, 0, Math.max(0, g.ancho - 100))
+    const arriba = clamp(a.arriba - ((e.clientY - a.y) / r.height) * 100, 0, Math.max(0, g.alto - 100))
+    encuadre.onChange({
+      activo: true,
+      zoom: actual.zoom,
+      x: redondear1(clamp(((izq + 50) / g.ancho) * 100, 0, 100)),
+      y: redondear1(clamp(((arriba + 50) / g.alto) * 100, 0, 100)),
+    })
+  }
+
+  const alSoltarEncuadre = (e: PointerEvent<HTMLDivElement>) => {
+    const a = agarre.current
+    agarre.current = null
+    if (!a || a.movido || !encuadre || !aspecto) return
+    // Un clic sin arrastrar: centra el recorte en ese punto del video
+    const actual = recorteActual(encuadre.datos)
+    const g = geometriaRecorte(actual, aspecto)
+    const p = aPorcentaje(e.clientX, e.clientY)
+    encuadre.onChange({
+      activo: true,
+      zoom: actual.zoom,
+      x: redondear1(clamp(((p.x + g.izq) / g.ancho) * 100, 0, 100)),
+      y: redondear1(clamp(((p.y + g.arriba) / g.alto) * 100, 0, 100)),
+    })
+  }
+
+  const alRuedaEncuadre = (e: WheelEvent<HTMLDivElement>) => {
+    if (!encuadre || !aspecto) return
+    const actual = recorteActual(encuadre.datos)
+    const zoom = Math.round(clamp(actual.zoom * Math.exp(-e.deltaY * 0.0015), 1, ZOOM_MAX) * 100) / 100
+    if (zoom === actual.zoom) return
+    const g = geometriaRecorte(actual, aspecto)
+    const p = aPorcentaje(e.clientX, e.clientY)
+    // El punto del video que está bajo el cursor se queda ahí mientras cambia el zoom
+    const vx = ((p.x + g.izq) / g.ancho) * 100
+    const vy = ((p.y + g.arriba) / g.alto) * 100
+    const g2 = geometriaRecorte({ ...actual, zoom }, aspecto)
+    encuadre.onChange({
+      activo: true,
+      zoom,
+      x: redondear1(clamp((((vx / 100) * g2.ancho - p.x + 50) / g2.ancho) * 100, 0, 100)),
+      y: redondear1(clamp((((vy / 100) * g2.alto - p.y + 50) / g2.alto) * 100, 0, 100)),
+    })
+  }
+
   return (
     <div
       ref={escenaRef}
@@ -128,8 +224,21 @@ export default function PreviewStage({
             src={videoSrc}
             playsInline
             preload="auto"
-            onLoadedMetadata={(e) => onVideoListo(e.currentTarget.duration)}
-            className={`h-full w-full ${formato === 'recorte' ? 'object-cover' : 'object-contain'}`}
+            onLoadedMetadata={(e) => {
+              onVideoListo(e.currentTarget.duration)
+              const { videoWidth, videoHeight } = e.currentTarget
+              if (videoWidth && videoHeight) setAspecto(videoWidth / videoHeight)
+            }}
+            className={
+              geo
+                ? 'absolute max-w-none'
+                : `h-full w-full ${formato === 'recorte' ? 'object-cover' : 'object-contain'}`
+            }
+            style={
+              geo
+                ? { left: `${-geo.izq}%`, top: `${-geo.arriba}%`, width: `${geo.ancho}%`, height: `${geo.alto}%` }
+                : undefined
+            }
           />
         ) : (
           <div className="flex h-full items-center justify-center bg-[#222c3a] text-xs text-muted">
@@ -159,7 +268,7 @@ export default function PreviewStage({
         onPointerCancel={alSoltar}
         onKeyDown={alTeclear}
         className={`absolute max-w-[86%] touch-none select-none whitespace-pre-wrap wrap-break-word text-center font-bold leading-tight data-[arrastrando=true]:cursor-grabbing ${
-          subtitulos || marca?.activa ? 'pointer-events-none' : 'cursor-grab'
+          subtitulos || marca?.activa || encuadre?.activa ? 'pointer-events-none' : 'cursor-grab'
         }`}
         style={{
           left: `${titulo.x}%`,
@@ -179,6 +288,21 @@ export default function PreviewStage({
       {subtitulos && <SubtitulosPreview {...subtitulos} videoRef={videoRef} escenaRef={escenaRef} />}
       {marca && marca.datos.visible && marca.datos.archivo && (
         <MarcaPreview {...marca} escenaRef={escenaRef} />
+      )}
+
+      {encuadre?.activa && !!aspecto && (
+        <div
+          role="group"
+          aria-label="Encuadre. Haz clic para centrar, arrastra para mover y usa la rueda del ratón para el zoom."
+          onPointerDown={alPresionarEncuadre}
+          onPointerMove={alMoverEncuadre}
+          onPointerUp={alSoltarEncuadre}
+          onPointerCancel={() => {
+            agarre.current = null
+          }}
+          onWheel={alRuedaEncuadre}
+          className="absolute inset-0 cursor-grab touch-none select-none outline-1 -outline-offset-1 outline-dashed outline-accent/70 active:cursor-grabbing"
+        />
       )}
     </div>
   )

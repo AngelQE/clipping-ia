@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ChangeEvent, ReactNode } from 'react'
 import { Check, Pause, Play, Plus, RefreshCw, Save, Undo2, Upload, X } from 'lucide-react'
 import { cambiarEstado, cancelarProceso, cancelarTrabajo, guardarClip, listarClips, listarPalabras, listarTrabajos } from './api'
+import EncuadrePanel from './components/EncuadrePanel'
 import EstiloPanel from './components/EstiloPanel'
 import MarcaPanel from './components/MarcaPanel'
 import PalabrasEditor from './components/PalabrasEditor'
@@ -10,12 +11,13 @@ import Timeline from './components/Timeline'
 import TituloPanel from './components/TituloPanel'
 import { clipsDemo } from './demo'
 import { MARCA_NINGUNA } from './marcaDefecto'
+import { RECORTE_NINGUNO } from './recorteDefecto'
 import NuevoVideo from './components/NuevoVideo'
 import { useProcesos } from './hooks/useProcesos'
 import { clamp } from './lib/num'
 import { formatTime } from './lib/time'
 import { useAncho } from './lib/useAncho'
-import type { Clip, EstiloSub, Estado, MarcaAgua, Palabra, TituloVideo, Trabajo } from './types'
+import type { Clip, EstiloSub, Estado, MarcaAgua, Palabra, RecorteManual, TituloVideo, Trabajo } from './types'
 import { usePausa } from './hooks/usePausa'
 
 type Modo = 'cargando' | 'real' | 'demo' | 'error'
@@ -30,7 +32,8 @@ const NOMBRE: Record<Filtro, string> = {
   descartado: 'Descartados',
 }
 
-const firma = (c: Clip) => JSON.stringify([c.inicio, c.fin, c.tituloVideo, c.estiloSub, c.correcciones, c.marcaAgua])
+const firma = (c: Clip) =>
+  JSON.stringify([c.inicio, c.fin, c.tituloVideo, c.estiloSub, c.correcciones, c.marcaAgua, c.recorteManual])
 const recortar = (texto: string, max = 40) => (texto.length > max ? `${texto.slice(0, max - 1)}…` : texto)
 const espera = (ms: number) => new Promise((ok) => setTimeout(ok, ms))
 
@@ -81,7 +84,7 @@ export default function App() {
   const [trabajos, setTrabajos] = useState<Record<string, Trabajo>>({}) // regeneraciones en marcha, por clip
   const [cancelando, setCancelando] = useState<Record<string, boolean>>({})
   const [aviso, setAviso] = useState<{ tipo: 'ok' | 'error' | 'info'; texto: string } | null>(null)
-  const [pestana, setPestana] = useState<'titulo' | 'subtitulos' | 'marca'>('titulo')
+  const [pestana, setPestana] = useState<'titulo' | 'subtitulos' | 'marca' | 'encuadre'>('titulo')
   const [palabras, setPalabras] = useState<Record<string, Palabra[]>>({})
   const [nuevoAbierto, setNuevoAbierto] = useState(false)
 
@@ -258,6 +261,11 @@ export default function App() {
   const actualizarMarca = (cambios: Partial<MarcaAgua>) => {
     if (!sel) return
     actualizarClip({ marcaAgua: { ...(sel.marcaAgua ?? MARCA_NINGUNA), ...cambios } })
+  }
+
+  const actualizarRecorte = (cambios: Partial<RecorteManual>) => {
+    if (!sel) return
+    actualizarClip({ recorteManual: { ...(sel.recorteManual ?? RECORTE_NINGUNO), ...cambios } })
   }
 
   const corregirPalabra = (i: number, texto: string | null) => {
@@ -803,7 +811,12 @@ export default function App() {
                     activa: pestana === 'marca',
                     onChange: actualizarMarca,
                   }}
-                  formato={sel.formato}
+                  encuadre={{
+                    datos: sel.recorteManual ?? RECORTE_NINGUNO,
+                    activa: pestana === 'encuadre',
+                    onChange: actualizarRecorte,
+                  }}
+                  formato={sel.recorteManual?.activo ? 'recorte' : sel.formato}
                 />
               ) : (
                 <p className="text-sm text-muted">{modo === 'cargando' ? 'Cargando clips…' : 'Selecciona un clip'}</p>
@@ -837,19 +850,25 @@ export default function App() {
               <h2 className="text-xs font-medium uppercase tracking-wider text-muted">Por qué se eligió</h2>
               <p className="mb-5 mt-1.5 text-sm leading-relaxed">{sel.razon || 'Sin explicación guardada.'}</p>
 
-              <div role="tablist" aria-label="Ajustes" className="mb-4 grid grid-cols-3 gap-1 rounded-lg bg-bg p-1 text-sm">
-                {(['titulo', 'subtitulos', 'marca'] as const).map((p) => (
+              <div role="tablist" aria-label="Ajustes" className="mb-4 grid grid-cols-4 gap-1 rounded-lg bg-bg p-1 text-xs">
+                {(['titulo', 'subtitulos', 'marca', 'encuadre'] as const).map((p) => (
                   <button
                     key={p}
                     type="button"
                     role="tab"
                     aria-selected={pestana === p}
                     onClick={() => setPestana(p)}
-                    className={`press rounded-md px-2 py-1.5 ${
+                    className={`press rounded-md px-1 py-1.5 ${
                       pestana === p ? 'bg-raised text-white' : 'text-muted hover:text-white'
                     }`}
                   >
-                    {p === 'titulo' ? 'Título' : p === 'subtitulos' ? 'Subtítulos' : 'Marca'}
+                    {p === 'titulo'
+                      ? 'Título'
+                      : p === 'subtitulos'
+                        ? 'Subtítulos'
+                        : p === 'marca'
+                          ? 'Marca'
+                          : 'Encuadre'}
                   </button>
                 ))}
               </div>
@@ -868,6 +887,14 @@ export default function App() {
                   marca={sel.marcaAgua ?? MARCA_NINGUNA}
                   onChange={actualizarMarca}
                   servidor={modo === 'real'}
+                />
+              )}
+
+              {pestana === 'encuadre' && (
+                <EncuadrePanel
+                  recorte={sel.recorteManual ?? RECORTE_NINGUNO}
+                  onChange={actualizarRecorte}
+                  formato={sel.formato}
                 />
               )}
 
