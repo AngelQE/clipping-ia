@@ -57,6 +57,70 @@ def _filtro_formato(formato, recorte_manual=None):
     return FILTROS.get(formato)
 
 
+def _numero(d, clave, defecto, minimo, maximo):
+    """d[clave] como número dentro de [minimo, maximo]; si no sirve, el valor por defecto."""
+    try:
+        n = float(d.get(clave, defecto))
+    except (TypeError, ValueError):
+        n = defecto
+    return min(maximo, max(minimo, n))
+
+
+def normalizar_efectos(lista):
+    """Lista de bloques de efectos de un clip. Hoy solo existe el tipo "zoom":
+    {"tipo": "zoom", "inicio": 2, "duracion": 3, "zoom": 1.4, "x": 50, "y": 50, "entrada": 0.5, "salida": 0.5}
+    Los tiempos son segundos desde el inicio del clip; entrada/salida 0 = de golpe.
+    Lo que no sirve se descarta y los números se llevan a rangos válidos."""
+    if not isinstance(lista, list):
+        return []
+    bloques = []
+    for b in lista:
+        if not isinstance(b, dict) or b.get("tipo") != "zoom":
+            continue
+        duracion = _numero(b, "duracion", 2.0, 0.2, 600)
+        entrada = _numero(b, "entrada", 0.4, 0, duracion)
+        salida = _numero(b, "salida", 0.4, 0, duracion)
+        if entrada + salida > duracion:  # si no caben, se reparte la duración
+            factor = duracion / (entrada + salida)
+            entrada, salida = entrada * factor, salida * factor
+        bloques.append({
+            "tipo": "zoom",
+            "inicio": round(_numero(b, "inicio", 0, 0, 36000), 2),
+            "duracion": round(duracion, 2),
+            "zoom": round(_numero(b, "zoom", 1.3, 1, 4), 3),
+            "x": round(_numero(b, "x", 50, 0, 100), 2),
+            "y": round(_numero(b, "y", 50, 0, 100), 2),
+            "entrada": round(entrada, 2),
+            "salida": round(salida, 2),
+        })
+    return bloques
+
+
+def _filtro_zoom(efectos):
+    """Fragmento de filtro de ffmpeg que aplica los bloques de zoom, o None si no hay ninguno.
+    Cada bloque aporta (zoom - 1) multiplicado por una curva suave que sube de 0 a 1 en la entrada,
+    se queda en 1 y baja a 0 en la salida. El video se duplica, la copia se agranda fotograma a fotograma
+    y se pega desplazada para que el punto elegido (x, y) no se mueva."""
+    bloques = normalizar_efectos(efectos)
+    if not bloques:
+        return None
+    total, desp_x, desp_y = [], [], []
+    for e in bloques:
+        t0, d = e["inicio"], e["duracion"]
+        a, b = max(e["entrada"], 0.001), max(e["salida"], 0.001)   # 0 = de golpe, sin dividir entre cero
+        u = f"clip(min((t-{t0})/{a},({t0}+{d}-t)/{b}),0,1)"       # 0 fuera del tramo, 1 en el centro
+        k = f"{e['zoom'] - 1:.4f}*({u}*{u}*(3-2*{u}))"             # (zoom - 1) con entrada y salida suaves
+        total.append(k)
+        desp_x.append(f"{e['x'] / 100:.4f}*{k}")
+        desp_y.append(f"{e['y'] / 100:.4f}*{k}")
+    z, zx, zy = "+".join(total), "+".join(desp_x), "+".join(desp_y)
+    return (
+        "split[za][zb];"
+        f"[zb]scale=w='iw*(1+{z})':h='ih*(1+{z})':eval=frame[zz];"
+        f"[za][zz]overlay=x='-W*({zx})':y='-H*({zy})':eval=frame"
+    )
+
+
 def formatear_tiempo(segundos):
     s = int(segundos)
     return f"{s // 60:02d}:{s % 60:02d}"
@@ -165,7 +229,7 @@ def _ruta_marca(marca):
 
 
 def _renderizar(ruta_video, inicio, fin, destino, formato, palabras=None, estilo_sub=None,
-                n=0, titulo=None, cancelar=None, marca=None, recorte_manual=None):
+                n=0, titulo=None, cancelar=None, marca=None, recorte_manual=None, efectos=None):
     """Corta un clip con ffmpeg, con subtítulos, título y/o marca de agua quemados
     (tiempos de las palabras relativos al clip).
     Escribe primero en un archivo temporal y solo si todo sale bien reemplaza el clip anterior:
@@ -173,6 +237,9 @@ def _renderizar(ruta_video, inicio, fin, destino, formato, palabras=None, estilo
     marca: None o {"archivo", "x", "y", "escala", "opacidad"} (x e y en %, escala en % del ancho).
     cancelar: un threading.Event. Si se activa, se detiene ffmpeg y se lanza Cancelado."""
     vf = _filtro_formato(formato, recorte_manual)
+    zoom = _filtro_zoom(efectos)   # solo mueve el video: subtítulos, título y marca quedan fijos
+    if zoom:
+        vf = f"{vf},{zoom}" if vf else zoom
     if palabras or titulo:
         os.makedirs("cache/subs", exist_ok=True)
         ancho, alto = _resolucion_salida(ruta_video, formato)
@@ -334,7 +401,7 @@ def mostrar_palabras(ruta_json):
 
 def regenerar_clip(ruta_json, correcciones=None, estilo_sub=None, inicio=None, fin=None,
                    mover_inicio=0.0, mover_fin=0.0, titulo_en_video=_SIN_CAMBIO, marca_agua=_SIN_CAMBIO,
-                   recorte_manual=_SIN_CAMBIO, cancelar=None):
+                   recorte_manual=_SIN_CAMBIO, efectos=_SIN_CAMBIO, cancelar=None):
     """Vuelve a crear un clip desde el video original, sin transcribir de nuevo.
     correcciones: {12: "palabra correcta"} (por número) o {"palabra mala": "palabra buena"}.
     estilo_sub: solo lo que quieras cambiar, por ejemplo {"tamano": 48}.
@@ -368,7 +435,9 @@ def regenerar_clip(ruta_json, correcciones=None, estilo_sub=None, inicio=None, f
     if recorte_manual is not _SIN_CAMBIO:
         datos["recorte_manual"] = normalizar_recorte(recorte_manual)  # False o vacío = recorte centrado
         if datos["recorte_manual"]:
-            datos["formato"] = "recorte"   # un recorte manual solo tiene sentido en formato "recorte"
+                       datos["formato"] = "recorte"   # un recorte manual solo tiene sentido en formato "recorte"
+    if efectos is not _SIN_CAMBIO:
+        datos["efectos"] = normalizar_efectos(efectos)  # lista vacía = quitar todos los efectos
 
     nuevo_inicio = inicio if inicio is not None else datos["inicio"] + mover_inicio
     nuevo_fin = fin if fin is not None else datos["fin"] + mover_fin
@@ -386,7 +455,7 @@ def regenerar_clip(ruta_json, correcciones=None, estilo_sub=None, inicio=None, f
     ok = _renderizar(datos["video"], nuevo_inicio, nuevo_fin, datos["archivo"], datos["formato"],
                      palabras_clip, datos.get("estilo_sub"), n=0, titulo=datos.get("titulo_video"),
                      marca=datos.get("marca_agua"), cancelar=cancelar,
-                     recorte_manual=datos.get("recorte_manual"))
+                     recorte_manual=datos.get("recorte_manual"), efectos=datos.get("efectos"))
     if ok:
         datos["inicio"], datos["fin"], datos["palabras"] = round(nuevo_inicio, 3), round(nuevo_fin, 3), palabras
         _guardar_datos(ruta_json, datos)

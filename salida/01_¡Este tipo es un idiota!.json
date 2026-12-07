@@ -5,12 +5,63 @@
   "fin": 68.14,
   "ventana": null,
   "titulo": "¡Este tipo es un idiota!",
-  "titulo_video": null,
+  "titulo_video": {
+    "texto": "¡Este tipo es un idiota!",
+    "x": 50.0,
+    "y": 16.0,
+    "tamano": 64.0
+  },
   "razon": "El contenido original muestra una conversación absurda y agresiva entre personas que parecen estar robando, con frases como 'Dame todo el dinero, vamos' y 'Eres Negro, ¿no?'. La reacción del creador es fuerte y despectiva, con comentarios como 'Verga' y 'No puede ser', destacando la ironía entre la situación absurda y la reacción del creador. El remate incluye una crítica social sobre los negros y el riesgo, lo que da un final impactante. El clip cumple con la estructura de planificación, reacción y remate, y es coherente por sí solo.",
   "puntaje": 9.0,
   "tipo": "reaccion",
-  "formato": "borroso",
+  "formato": "recorte",
   "idioma": "es",
-  "estilo_sub": {},
-  "palabras": []
+  "estilo_sub": {
+    "fuente": "Arial",
+    "tamano": 56,
+    "color_texto": "#FFFFFF",
+    "color_resaltado": "#FFFF00",
+    "color_borde": "#000000",
+    "grosor_borde": 5,
+    "negrita": true,
+    "mayusculas": true,
+    "resaltar": true,
+    "max_palabras": 4,
+    "posicion": 27
+  },
+  "palabras": [],
+  "marca_agua": {
+    "archivo": "marca_prueba.png",
+    "x": 8.8,
+    "y": 78.1,
+    "escala": 18.0,
+    "opacidad": 0.8
+  },
+  "recorte_manual": {
+    "x": 49.9,
+    "y": 50.0,
+    "zoom": 1
+  },
+  "efectos": [
+    {
+      "tipo": "zoom",
+      "inicio": 2.0,
+      "duracion": 3.0,
+      "zoom": 1.4,
+      "x": 50.0,
+      "y": 40.0,
+      "entrada": 0.5,
+      "salida": 0.5
+    },
+    {
+      "tipo": "zoom",
+      "inicio": 7.0,
+      "duracion": 1.5,
+      "zoom": 1.5,
+      "x": 30.0,
+      "y": 50.0,
+      "entrada": 0,
+      "salida": 0
+    }
+  ]
 }

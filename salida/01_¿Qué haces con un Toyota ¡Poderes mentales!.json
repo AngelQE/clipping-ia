@@ -12,5 +12,27 @@
   "formato": "borroso",
   "idioma": "es",
   "estilo_sub": {},
-  "palabras": []
+  "palabras": [],
+  "efectos": [
+    {
+      "tipo": "zoom",
+      "inicio": 2.0,
+      "duracion": 3.0,
+      "zoom": 1.4,
+      "x": 50.0,
+      "y": 40.0,
+      "entrada": 0.5,
+      "salida": 0.5
+    },
+    {
+      "tipo": "zoom",
+      "inicio": 7.0,
+      "duracion": 1.5,
+      "zoom": 1.5,
+      "x": 30.0,
+      "y": 50.0,
+      "entrada": 0,
+      "salida": 0
+    }
+  ]
 }
