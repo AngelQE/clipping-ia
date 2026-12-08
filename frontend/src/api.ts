@@ -67,6 +67,7 @@ export const guardarClip = (clip: Clip, aprobar: boolean) =>
       marcaAgua: clip.marcaAgua,
       recorteManual: clip.recorteManual,
       efectos: clip.efectos,
+      luces: clip.luces,
       subtitulos: clip.subtitulos,
       estiloSub: clip.estiloSub,
       correcciones: clip.correcciones,

@@ -145,6 +145,7 @@ def _a_clip(clip_id: str, d: dict) -> dict:
         },
         "efectos": d.get("efectos") or [],
         "subtitulos": bool(d.get("subtitulos", True)),
+        "luces": d.get("luces") or [],
     }
 
 # --- Modelos de entrada -------------------------------------------------------------------
@@ -185,6 +186,16 @@ class EfectoEntrada(BaseModel):
     salida: float = Field(0.4, ge=0, le=600)
 
 
+class LuzEntrada(BaseModel):
+    inicio: float = Field(0.0, ge=0, le=36000)
+    duracion: float = Field(2.0, ge=0.2, le=600)
+    brillo: float = Field(0.0, ge=-1, le=1)
+    contraste: float = Field(1.0, ge=0, le=2)
+    saturacion: float = Field(1.0, ge=0, le=3)
+    entrada: float = Field(0.4, ge=0, le=600)
+    salida: float = Field(0.4, ge=0, le=600)
+
+
 class GuardarEntrada(BaseModel):
     inicio: float
     fin: float
@@ -196,6 +207,7 @@ class GuardarEntrada(BaseModel):
     recorteManual: RecorteEntrada | None = None  # si no se manda, el recorte del clip no se toca
     efectos: list[EfectoEntrada] | None = None  # si no se manda, los efectos del clip no se tocan
     subtitulos: bool | None = None  # si no se manda, no se toca (False = sin subtítulos)
+    luces: list[LuzEntrada] | None = None  # si no se manda, la luz del clip no se toca
 
 class EstadoEntrada(BaseModel):
     estado: Literal["pendiente", "aprobado", "descartado"]
@@ -302,6 +314,12 @@ def guardar_clip(clip_id: str, datos: GuardarEntrada):
         ]  # lista vacía = quitar todos los efectos
     if datos.subtitulos is not None:
         extra["subtitulos"] = datos.subtitulos
+    if datos.luces is not None:
+        extra["luces"] = [
+            {"inicio": b.inicio, "duracion": b.duracion, "brillo": b.brillo, "contraste": b.contraste,
+             "saturacion": b.saturacion, "entrada": b.entrada, "salida": b.salida}
+            for b in datos.luces
+        ]  # lista vacía = quitar toda la luz
 
     with TRABAJOS_LOCK:
         previo = TRABAJOS.get(clip_id)

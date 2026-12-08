@@ -121,6 +121,57 @@ def _filtro_zoom(efectos):
     )
 
 
+def normalizar_luces(lista):
+    """Lista de bloques de luz de un clip (oscurecer, aclarar, contraste, color):
+    {"inicio": 2, "duracion": 3, "brillo": -0.25, "contraste": 1, "saturacion": 1, "entrada": 0.4, "salida": 0.4}
+    brillo: -1 a 1 (0 = igual; negativo oscurece, positivo aclara)
+    contraste: 0 a 2 (1 = igual)
+    saturacion: 0 a 3 (1 = igual; 0 = blanco y negro)
+    Tiempos en segundos desde el inicio del clip; entrada/salida 0 = de golpe.
+    Lo que no sirve se descarta y los números se llevan a rangos válidos."""
+    if not isinstance(lista, list):
+        return []
+    bloques = []
+    for b in lista:
+        if not isinstance(b, dict):
+            continue
+        duracion = _numero(b, "duracion", 2.0, 0.2, 600)
+        entrada = _numero(b, "entrada", 0.4, 0, duracion)
+        salida = _numero(b, "salida", 0.4, 0, duracion)
+        if entrada + salida > duracion:  # si no caben, se reparte la duración
+            factor = duracion / (entrada + salida)
+            entrada, salida = entrada * factor, salida * factor
+        bloques.append({
+            "inicio": round(_numero(b, "inicio", 0, 0, 36000), 2),
+            "duracion": round(duracion, 2),
+            "brillo": round(_numero(b, "brillo", 0, -1, 1), 3),
+            "contraste": round(_numero(b, "contraste", 1, 0, 2), 3),
+            "saturacion": round(_numero(b, "saturacion", 1, 0, 3), 3),
+            "entrada": round(entrada, 2),
+            "salida": round(salida, 2),
+        })
+    return bloques
+
+
+def _filtro_luz(luces):
+    """Fragmento de filtro de ffmpeg (eq) que aplica los bloques de luz, o None si no hay ninguno.
+    Igual que el zoom: cada bloque aporta su cambio multiplicado por una curva suave (0 -> 1 -> 0)."""
+    bloques = normalizar_luces(luces)
+    if not bloques:
+        return None
+    brillo, contraste, saturacion = [], [], []
+    for e in bloques:
+        t0, d = e["inicio"], e["duracion"]
+        a, b = max(e["entrada"], 0.001), max(e["salida"], 0.001)   # 0 = de golpe, sin dividir entre cero
+        u = f"clip(min((t-{t0})/{a},({t0}+{d}-t)/{b}),0,1)"
+        f = f"({u}*{u}*(3-2*{u}))"
+        brillo.append(f"({e['brillo']:.4f}*{f})")
+        contraste.append(f"({e['contraste'] - 1:.4f}*{f})")
+        saturacion.append(f"({e['saturacion'] - 1:.4f}*{f})")
+    b_expr, c_expr, s_expr = "+".join(brillo), "+".join(contraste), "+".join(saturacion)
+    return f"eq=brightness='{b_expr}':contrast='1+{c_expr}':saturation='1+{s_expr}':eval=frame"
+
+
 def formatear_tiempo(segundos):
     s = int(segundos)
     return f"{s // 60:02d}:{s % 60:02d}"
@@ -229,7 +280,7 @@ def _ruta_marca(marca):
 
 
 def _renderizar(ruta_video, inicio, fin, destino, formato, palabras=None, estilo_sub=None,
-                n=0, titulo=None, cancelar=None, marca=None, recorte_manual=None, efectos=None):
+                n=0, titulo=None, cancelar=None, marca=None, recorte_manual=None, efectos=None, luces=None):
     """Corta un clip con ffmpeg, con subtítulos, título y/o marca de agua quemados
     (tiempos de las palabras relativos al clip).
     Escribe primero en un archivo temporal y solo si todo sale bien reemplaza el clip anterior:
@@ -240,6 +291,9 @@ def _renderizar(ruta_video, inicio, fin, destino, formato, palabras=None, estilo
     zoom = _filtro_zoom(efectos)   # solo mueve el video: subtítulos, título y marca quedan fijos
     if zoom:
         vf = f"{vf},{zoom}" if vf else zoom
+    luz = _filtro_luz(luces)   # igual: solo cambia la imagen del video
+    if luz:
+        vf = f"{vf},{luz}" if vf else luz
     if palabras or titulo:
         os.makedirs("cache/subs", exist_ok=True)
         ancho, alto = _resolucion_salida(ruta_video, formato)
@@ -401,7 +455,8 @@ def mostrar_palabras(ruta_json):
 
 def regenerar_clip(ruta_json, correcciones=None, estilo_sub=None, inicio=None, fin=None,
                    mover_inicio=0.0, mover_fin=0.0, titulo_en_video=_SIN_CAMBIO, marca_agua=_SIN_CAMBIO,
-                   recorte_manual=_SIN_CAMBIO, efectos=_SIN_CAMBIO, subtitulos=_SIN_CAMBIO, cancelar=None):
+                   recorte_manual=_SIN_CAMBIO, efectos=_SIN_CAMBIO, subtitulos=_SIN_CAMBIO,
+                   luces=_SIN_CAMBIO, cancelar=None):
     """Vuelve a crear un clip desde el video original, sin transcribir de nuevo.
     correcciones: {12: "palabra correcta"} (por número) o {"palabra mala": "palabra buena"}.
     estilo_sub: solo lo que quieras cambiar, por ejemplo {"tamano": 48}.
@@ -440,6 +495,8 @@ def regenerar_clip(ruta_json, correcciones=None, estilo_sub=None, inicio=None, f
         datos["efectos"] = normalizar_efectos(efectos)  # lista vacía = quitar todos los efectos
     if subtitulos is not _SIN_CAMBIO:
         datos["subtitulos"] = bool(subtitulos)  # False = sin subtítulos (las palabras se conservan)
+    if luces is not _SIN_CAMBIO:
+        datos["luces"] = normalizar_luces(luces)  # lista vacía = quitar toda la luz
 
     nuevo_inicio = inicio if inicio is not None else datos["inicio"] + mover_inicio
     nuevo_fin = fin if fin is not None else datos["fin"] + mover_fin
@@ -458,7 +515,8 @@ def regenerar_clip(ruta_json, correcciones=None, estilo_sub=None, inicio=None, f
     ok = _renderizar(datos["video"], nuevo_inicio, nuevo_fin, datos["archivo"], datos["formato"],
                      palabras_clip, datos.get("estilo_sub"), n=0, titulo=datos.get("titulo_video"),
                      marca=datos.get("marca_agua"), cancelar=cancelar,
-                     recorte_manual=datos.get("recorte_manual"), efectos=datos.get("efectos"))
+                     recorte_manual=datos.get("recorte_manual"), efectos=datos.get("efectos"),
+                     luces=datos.get("luces"))
     if ok:
         datos["inicio"], datos["fin"], datos["palabras"] = round(nuevo_inicio, 3), round(nuevo_fin, 3), palabras
         _guardar_datos(ruta_json, datos)

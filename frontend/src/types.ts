@@ -36,6 +36,17 @@ export interface Efecto {
   salida: number // segundos que tarda en volver (0 = de golpe)
 }
 
+/** Un bloque de luz sobre la línea de tiempo del clip: oscurecer, aclarar, contraste y color. */
+export interface Luz {
+  inicio: number // segundos desde el inicio del clip
+  duracion: number // segundos
+  brillo: number // -1 a 1 (0 = igual; negativo oscurece, positivo aclara)
+  contraste: number // 0 a 2 (1 = igual)
+  saturacion: number // 0 a 3 (1 = igual; 0 = blanco y negro)
+  entrada: number // segundos que tarda en llegar al efecto completo (0 = de golpe)
+  salida: number // segundos que tarda en volver (0 = de golpe)
+}
+
 export interface EstiloSub {
   fuente: string
   tamano: number
@@ -74,6 +85,7 @@ export interface Clip {
   formato?: 'original' | 'recorte' | 'borroso'
   recorteManual?: RecorteManual
   efectos?: Efecto[]
+  luces?: Luz[]
   subtitulos?: boolean // si los subtítulos van quemados en el video (por defecto sí)
   estiloSub: EstiloSub
   correcciones: Record<string, string> // palabras corregidas aún sin guardar: posición -> texto nuevo

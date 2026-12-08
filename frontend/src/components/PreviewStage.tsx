@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { KeyboardEvent, PointerEvent, RefObject, WheelEvent } from 'react'
 import { urlRecurso } from '../api'
-import { zoomEn } from '../efectos'
+import { luzEn, zoomEn } from '../efectos'
 import { clamp, redondear1 } from '../lib/num'
-import type { Efecto, EstiloSub, MarcaAgua, Palabra, RecorteManual, TituloVideo } from '../types'
+import type { Efecto, EstiloSub, Luz, MarcaAgua, Palabra, RecorteManual, TituloVideo } from '../types'
 
 /** Lo que necesita la vista previa para dibujar los subtítulos (solo en la pestaña Subtítulos). */
 export interface SubtitulosVista {
@@ -33,6 +33,7 @@ export interface EncuadreVista {
 /** Los bloques de efectos en la vista previa: el zoom se ve siempre; el punto se elige solo en la pestaña Efectos. */
 export interface EfectosVista {
   lista: Efecto[]
+  luces: Luz[]
   clipInicio: number // segundo del video original donde empieza el clip (los efectos cuentan desde ahí)
   elegirPunto: boolean
   punto: { x: number; y: number } | null
@@ -220,28 +221,39 @@ export default function PreviewStage({
   const capaRef = useRef<HTMLDivElement>(null)
   const zoomActual = useRef({ z: 1, dx: 0, dy: 0 })
   const listaZoom = efectos?.lista
+  const listaLuz = efectos?.luces
   const clipInicio = efectos?.clipInicio ?? 0
   const encuadreActivo = !!encuadre?.activa
 
   useEffect(() => {
     const capa = capaRef.current
     if (!capa) return
-    if (!listaZoom || listaZoom.length === 0 || encuadreActivo) {
+    const hayZoom = !!listaZoom && listaZoom.length > 0 && !encuadreActivo
+    const hayLuz = !!listaLuz && listaLuz.length > 0
+    if (!hayZoom && !hayLuz) {
       capa.style.transform = ''
+      capa.style.filter = ''
       zoomActual.current = { z: 1, dx: 0, dy: 0 }
       return
     }
     let id = 0
     const bucle = () => {
       const t = (videoRef.current?.currentTime ?? 0) - clipInicio
-      const zm = zoomEn(listaZoom, t)
+      const zm = hayZoom && listaZoom ? zoomEn(listaZoom, t) : { z: 1, dx: 0, dy: 0 }
       zoomActual.current = zm
       capa.style.transform = zm.z > 1.0005 ? `translate(${-zm.dx * 100}%, ${-zm.dy * 100}%) scale(${zm.z})` : ''
+      // La luz de la vista previa es aproximada: el color final lo decide ffmpeg al regenerar
+      const lz = hayLuz && listaLuz ? luzEn(listaLuz, t) : null
+      const cambia =
+        !!lz &&
+        (Math.abs(lz.brillo) > 0.002 || Math.abs(lz.contraste - 1) > 0.002 || Math.abs(lz.saturacion - 1) > 0.002)
+      capa.style.filter =
+        lz && cambia ? `brightness(${1 + lz.brillo}) contrast(${lz.contraste}) saturate(${lz.saturacion})` : ''
       id = requestAnimationFrame(bucle)
     }
     id = requestAnimationFrame(bucle)
     return () => cancelAnimationFrame(id)
-  }, [listaZoom, clipInicio, encuadreActivo, videoRef])
+  }, [listaZoom, listaLuz, clipInicio, encuadreActivo, videoRef])
 
   // Elegir hacia dónde se acerca el zoom: clic o arrastre en la vista previa
   const alElegirPunto = (e: PointerEvent<HTMLDivElement>) => {

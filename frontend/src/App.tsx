@@ -5,13 +5,14 @@ import { cambiarEstado, cancelarProceso, cancelarTrabajo, guardarClip, listarCli
 import EfectosPanel from './components/EfectosPanel'
 import EncuadrePanel from './components/EncuadrePanel'
 import EstiloPanel from './components/EstiloPanel'
+import LuzPanel from './components/LuzPanel'
 import MarcaPanel from './components/MarcaPanel'
 import PalabrasEditor from './components/PalabrasEditor'
 import PreviewStage from './components/PreviewStage'
 import Timeline from './components/Timeline'
 import TituloPanel from './components/TituloPanel'
 import { clipsDemo } from './demo'
-import { SIN_EFECTOS, crearZoomLibre, ubicarEnPista } from './efectos'
+import { SIN_EFECTOS, SIN_LUCES, crearLuzLibre, crearZoomLibre, ubicarEnPista } from './efectos'
 import { MARCA_NINGUNA } from './marcaDefecto'
 import { RECORTE_NINGUNO } from './recorteDefecto'
 import NuevoVideo from './components/NuevoVideo'
@@ -19,7 +20,7 @@ import { useProcesos } from './hooks/useProcesos'
 import { clamp } from './lib/num'
 import { formatTime } from './lib/time'
 import { useAncho } from './lib/useAncho'
-import type { Clip, Efecto, EstiloSub, Estado, MarcaAgua, Palabra, RecorteManual, TituloVideo, Trabajo } from './types'
+import type { Clip, Efecto, EstiloSub, Estado, Luz, MarcaAgua, Palabra, RecorteManual, TituloVideo, Trabajo } from './types'
 import { usePausa } from './hooks/usePausa'
 
 type Modo = 'cargando' | 'real' | 'demo' | 'error'
@@ -35,7 +36,7 @@ const NOMBRE: Record<Filtro, string> = {
 }
 
 const firma = (c: Clip) =>
-  JSON.stringify([c.inicio, c.fin, c.tituloVideo, c.estiloSub, c.correcciones, c.marcaAgua, c.recorteManual, c.efectos, c.subtitulos])
+  JSON.stringify([c.inicio, c.fin, c.tituloVideo, c.estiloSub, c.correcciones, c.marcaAgua, c.recorteManual, c.efectos, c.luces, c.subtitulos])
 const recortar = (texto: string, max = 40) => (texto.length > max ? `${texto.slice(0, max - 1)}…` : texto)
 const espera = (ms: number) => new Promise((ok) => setTimeout(ok, ms))
 
@@ -86,8 +87,9 @@ export default function App() {
   const [trabajos, setTrabajos] = useState<Record<string, Trabajo>>({}) // regeneraciones en marcha, por clip
   const [cancelando, setCancelando] = useState<Record<string, boolean>>({})
   const [aviso, setAviso] = useState<{ tipo: 'ok' | 'error' | 'info'; texto: string } | null>(null)
-  const [pestana, setPestana] = useState<'titulo' | 'subtitulos' | 'marca' | 'encuadre' | 'efectos'>('titulo')
+  const [pestana, setPestana] = useState<'titulo' | 'subtitulos' | 'marca' | 'encuadre' | 'efectos' | 'luz'>('titulo')
   const [efectoSel, setEfectoSel] = useState<{ id: string; i: number } | null>(null) // bloque elegido en Efectos
+  const [luzSel, setLuzSel] = useState<{ id: string; i: number } | null>(null) // bloque elegido en Luz
   const [palabras, setPalabras] = useState<Record<string, Palabra[]>>({})
   const [nuevoAbierto, setNuevoAbierto] = useState(false)
 
@@ -224,7 +226,8 @@ export default function App() {
   const videoSrc = modo === 'demo' ? videoLocal : sel?.videoUrl || null
   const efectos = sel?.efectos ?? SIN_EFECTOS
   const iEfecto = efectoSel && sel && efectoSel.id === sel.id && efectos[efectoSel.i] ? efectoSel.i : null
-
+  const luces = sel?.luces ?? SIN_LUCES
+  const iLuz = luzSel && sel && luzSel.id === sel.id && luces[luzSel.i] ? luzSel.i : null
   const conteo: Record<Filtro, number> = {
     todos: clips.length,
     pendiente: clips.filter((c) => c.estado === 'pendiente').length,
@@ -309,6 +312,43 @@ export default function App() {
     if (!sel) return
     actualizarClip({ efectos: efectos.filter((_, k) => k !== i) })
     setEfectoSel(null)
+  }
+
+  // Luz: bloques con tiempos en segundos desde el inicio del clip
+  const agregarLuz = (en?: number) => {
+    if (!sel) return
+    const t = en ?? (videoRef.current?.currentTime ?? sel.inicio) - sel.inicio
+    const nuevo = crearLuzLibre(luces, t, sel.fin - sel.inicio)
+    if (!nuevo) {
+      setAviso({ tipo: 'info', texto: 'No hay espacio libre para un bloque de luz en ese punto' })
+      return
+    }
+    actualizarClip({ luces: [...luces, nuevo] })
+    setLuzSel({ id: sel.id, i: luces.length })
+  }
+
+  const cambiarLuz = (i: number, cambios: Partial<Luz>, ancla: 'mover' | 'izq' | 'der' = 'mover') => {
+    if (!sel || !luces[i]) return
+    if (Object.values(cambios).some((v) => typeof v === 'number' && !Number.isFinite(v))) return
+    const n = { ...luces[i], ...cambios }
+    // Inicio y duración se acomodan para no montarse en otro bloque de luz ni salirse del clip
+    const lugar = ubicarEnPista(luces, i, { inicio: n.inicio, duracion: n.duracion }, sel.fin - sel.inicio, ancla)
+    const nuevo: Luz = {
+      ...n,
+      ...lugar,
+      brillo: clamp(n.brillo, -1, 1),
+      contraste: clamp(n.contraste, 0, 2),
+      saturacion: clamp(n.saturacion, 0, 3),
+      entrada: clamp(n.entrada, 0, lugar.duracion),
+      salida: clamp(n.salida, 0, lugar.duracion),
+    }
+    actualizarClip({ luces: luces.map((b, k) => (k === i ? nuevo : b)) })
+  }
+
+  const quitarLuz = (i: number) => {
+    if (!sel) return
+    actualizarClip({ luces: luces.filter((_, k) => k !== i) })
+    setLuzSel(null)
   }
 
   const corregirPalabra = (i: number, texto: string | null) => {
@@ -861,6 +901,7 @@ export default function App() {
                   }}
                   efectos={{
                     lista: efectos,
+                    luces,
                     clipInicio: sel.inicio,
                     elegirPunto: pestana === 'efectos' && iEfecto !== null,
                     punto: iEfecto !== null ? { x: efectos[iEfecto].x, y: efectos[iEfecto].y } : null,
@@ -912,7 +953,7 @@ export default function App() {
               <p className="mb-5 mt-1.5 text-sm leading-relaxed">{sel.razon || 'Sin explicación guardada.'}</p>
 
               <div role="tablist" aria-label="Ajustes" className="mb-4 grid grid-cols-3 gap-1 rounded-lg bg-bg p-1 text-sm">
-                {(['titulo', 'subtitulos', 'marca', 'encuadre', 'efectos'] as const).map((p) => (
+                {(['titulo', 'subtitulos', 'marca', 'encuadre', 'efectos', 'luz'] as const).map((p) => (
                   <button
                     key={p}
                     type="button"
@@ -931,7 +972,9 @@ export default function App() {
                           ? 'Marca'
                           : p === 'encuadre'
                             ? 'Encuadre'
-                            : 'Efectos'}
+                            : p === 'efectos'
+                              ? 'Efectos'
+                              : 'Luz'}
                   </button>
                 ))}
               </div>
@@ -971,6 +1014,19 @@ export default function App() {
                   onCambiar={cambiarEfecto}
                   onQuitar={quitarEfecto}
                   onVer={(i: number) => irA(sel.inicio + efectos[i].inicio + efectos[i].duracion / 2)}
+                />
+              )}
+
+              {pestana === 'luz' && (
+                <LuzPanel
+                  luces={luces}
+                  seleccionado={iLuz}
+                  duracionClip={sel.fin - sel.inicio}
+                  onSeleccionar={(i: number) => setLuzSel({ id: sel.id, i })}
+                  onAgregar={() => agregarLuz()}
+                  onCambiar={cambiarLuz}
+                  onQuitar={quitarLuz}
+                  onVer={(i: number) => irA(sel.inicio + luces[i].inicio + luces[i].duracion / 2)}
                 />
               )}
 
