@@ -401,7 +401,7 @@ def mostrar_palabras(ruta_json):
 
 def regenerar_clip(ruta_json, correcciones=None, estilo_sub=None, inicio=None, fin=None,
                    mover_inicio=0.0, mover_fin=0.0, titulo_en_video=_SIN_CAMBIO, marca_agua=_SIN_CAMBIO,
-                   recorte_manual=_SIN_CAMBIO, efectos=_SIN_CAMBIO, cancelar=None):
+                   recorte_manual=_SIN_CAMBIO, efectos=_SIN_CAMBIO, subtitulos=_SIN_CAMBIO, cancelar=None):
     """Vuelve a crear un clip desde el video original, sin transcribir de nuevo.
     correcciones: {12: "palabra correcta"} (por número) o {"palabra mala": "palabra buena"}.
     estilo_sub: solo lo que quieras cambiar, por ejemplo {"tamano": 48}.
@@ -438,6 +438,8 @@ def regenerar_clip(ruta_json, correcciones=None, estilo_sub=None, inicio=None, f
                        datos["formato"] = "recorte"   # un recorte manual solo tiene sentido en formato "recorte"
     if efectos is not _SIN_CAMBIO:
         datos["efectos"] = normalizar_efectos(efectos)  # lista vacía = quitar todos los efectos
+    if subtitulos is not _SIN_CAMBIO:
+        datos["subtitulos"] = bool(subtitulos)  # False = sin subtítulos (las palabras se conservan)
 
     nuevo_inicio = inicio if inicio is not None else datos["inicio"] + mover_inicio
     nuevo_fin = fin if fin is not None else datos["fin"] + mover_fin
@@ -451,7 +453,8 @@ def regenerar_clip(ruta_json, correcciones=None, estilo_sub=None, inicio=None, f
         print("[Cortador] El clip quedaría de menos de 1 segundo; no se cambia nada.")
         return False
 
-    palabras_clip = _palabras_del_tramo(palabras, nuevo_inicio, nuevo_fin) if palabras else None
+    con_subtitulos = datos.get("subtitulos", True)   # los clips antiguos no tienen esta marca: llevan subtítulos
+    palabras_clip = _palabras_del_tramo(palabras, nuevo_inicio, nuevo_fin) if palabras and con_subtitulos else None
     ok = _renderizar(datos["video"], nuevo_inicio, nuevo_fin, datos["archivo"], datos["formato"],
                      palabras_clip, datos.get("estilo_sub"), n=0, titulo=datos.get("titulo_video"),
                      marca=datos.get("marca_agua"), cancelar=cancelar,

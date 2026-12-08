@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { KeyboardEvent, PointerEvent, RefObject, WheelEvent } from 'react'
 import { urlRecurso } from '../api'
+import { zoomEn } from '../efectos'
 import { clamp, redondear1 } from '../lib/num'
-import type { EstiloSub, MarcaAgua, Palabra, RecorteManual, TituloVideo } from '../types'
+import type { Efecto, EstiloSub, MarcaAgua, Palabra, RecorteManual, TituloVideo } from '../types'
 
 /** Lo que necesita la vista previa para dibujar los subtítulos (solo en la pestaña Subtítulos). */
 export interface SubtitulosVista {
@@ -29,6 +30,15 @@ export interface EncuadreVista {
   onChange: (cambios: Partial<RecorteManual>) => void
 }
 
+/** Los bloques de efectos en la vista previa: el zoom se ve siempre; el punto se elige solo en la pestaña Efectos. */
+export interface EfectosVista {
+  lista: Efecto[]
+  clipInicio: number // segundo del video original donde empieza el clip (los efectos cuentan desde ahí)
+  elegirPunto: boolean
+  punto: { x: number; y: number } | null
+  onElegirPunto: (x: number, y: number) => void
+}
+
 interface Props {
   titulo: TituloVideo
   onChange: (cambios: Partial<TituloVideo>) => void
@@ -39,6 +49,7 @@ interface Props {
   subtitulos?: SubtitulosVista | null
   marca?: MarcaVista | null
   encuadre?: EncuadreVista | null
+  efectos?: EfectosVista | null
   formato?: 'original' | 'recorte' | 'borroso'
 }
 
@@ -78,6 +89,7 @@ export default function PreviewStage({
   subtitulos,
   marca,
   encuadre,
+  efectos,
   formato,
 }: Props) {
   const escenaRef = useRef<HTMLDivElement>(null)
@@ -203,6 +215,46 @@ export default function PreviewStage({
     })
   }
 
+  // Zoom por tramos en vivo: sigue el tiempo del video y mueve toda la capa del video.
+  // Mientras se mueve el encuadre se apaga, para no mezclar las dos cuentas.
+  const capaRef = useRef<HTMLDivElement>(null)
+  const zoomActual = useRef({ z: 1, dx: 0, dy: 0 })
+  const listaZoom = efectos?.lista
+  const clipInicio = efectos?.clipInicio ?? 0
+  const encuadreActivo = !!encuadre?.activa
+
+  useEffect(() => {
+    const capa = capaRef.current
+    if (!capa) return
+    if (!listaZoom || listaZoom.length === 0 || encuadreActivo) {
+      capa.style.transform = ''
+      zoomActual.current = { z: 1, dx: 0, dy: 0 }
+      return
+    }
+    let id = 0
+    const bucle = () => {
+      const t = (videoRef.current?.currentTime ?? 0) - clipInicio
+      const zm = zoomEn(listaZoom, t)
+      zoomActual.current = zm
+      capa.style.transform = zm.z > 1.0005 ? `translate(${-zm.dx * 100}%, ${-zm.dy * 100}%) scale(${zm.z})` : ''
+      id = requestAnimationFrame(bucle)
+    }
+    id = requestAnimationFrame(bucle)
+    return () => cancelAnimationFrame(id)
+  }, [listaZoom, clipInicio, encuadreActivo, videoRef])
+
+  // Elegir hacia dónde se acerca el zoom: clic o arrastre en la vista previa
+  const alElegirPunto = (e: PointerEvent<HTMLDivElement>) => {
+    if (!efectos) return
+    const p = aPorcentaje(e.clientX, e.clientY)
+    const { z, dx, dy } = zoomActual.current
+    // Si el video está acercado en este instante, se elige el punto del video que se ve bajo el cursor
+    efectos.onElegirPunto(
+      redondear1(clamp(((p.x / 100 + dx) / z) * 100, 0, 100)),
+      redondear1(clamp(((p.y / 100 + dy) / z) * 100, 0, 100)),
+    )
+  }
+
   return (
     <div
       ref={escenaRef}
@@ -210,6 +262,8 @@ export default function PreviewStage({
         formato === 'original' ? 'aspect-video max-h-full w-full' : 'aspect-9/16 h-full max-h-full max-w-full'
       }`}
     >
+      {/* Esta capa se acerca y se aleja con los bloques de zoom; el título, los subtítulos y la marca quedan fuera y no se mueven */}
+      <div ref={capaRef} className="absolute inset-0 origin-top-left will-change-transform">
       {/* Dónde va el video: recorte = llena el cuadro; original = tal cual; borroso = centrado sobre el fondo */}
       <div
         className={
@@ -246,6 +300,7 @@ export default function PreviewStage({
           </div>
         )}
       </div>
+      </div>
 
       {zonasSeguras && (
         <>
@@ -268,7 +323,7 @@ export default function PreviewStage({
         onPointerCancel={alSoltar}
         onKeyDown={alTeclear}
         className={`absolute max-w-[86%] touch-none select-none whitespace-pre-wrap wrap-break-word text-center font-bold leading-tight data-[arrastrando=true]:cursor-grabbing ${
-          subtitulos || marca?.activa || encuadre?.activa ? 'pointer-events-none' : 'cursor-grab'
+          subtitulos || marca?.activa || encuadre?.activa || efectos?.elegirPunto ? 'pointer-events-none' : 'cursor-grab'
         }`}
         style={{
           left: `${titulo.x}%`,
@@ -303,6 +358,30 @@ export default function PreviewStage({
           onWheel={alRuedaEncuadre}
           className="absolute inset-0 cursor-grab touch-none select-none outline-1 -outline-offset-1 outline-dashed outline-accent/70 active:cursor-grabbing"
         />
+      )}
+
+      {efectos?.elegirPunto && (
+        <>
+          <div
+            role="group"
+            aria-label="Elegir hacia dónde se acerca el zoom. Haz clic o arrastra en la vista previa."
+            onPointerDown={(e) => {
+              e.currentTarget.setPointerCapture(e.pointerId)
+              alElegirPunto(e)
+            }}
+            onPointerMove={(e) => {
+              if (e.buttons === 1) alElegirPunto(e)
+            }}
+            className="absolute inset-0 cursor-crosshair touch-none select-none outline-1 -outline-offset-1 outline-dashed outline-accent/70"
+          />
+          {efectos.punto && (
+            <div
+              aria-hidden
+              className="pointer-events-none absolute size-6 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-accent shadow-[0_0_0_1px_#000]"
+              style={{ left: `${efectos.punto.x}%`, top: `${efectos.punto.y}%` }}
+            />
+          )}
+        </>
       )}
     </div>
   )

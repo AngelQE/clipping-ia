@@ -143,6 +143,8 @@ def _a_clip(clip_id: str, d: dict) -> dict:
             "y": _num(r.get("y"), 50.0),
             "zoom": _num(r.get("zoom"), 1.0),
         },
+        "efectos": d.get("efectos") or [],
+        "subtitulos": bool(d.get("subtitulos", True)),
     }
 
 # --- Modelos de entrada -------------------------------------------------------------------
@@ -172,6 +174,17 @@ class RecorteEntrada(BaseModel):
     zoom: float = Field(1.0, ge=1, le=4)
 
 
+class EfectoEntrada(BaseModel):
+    tipo: Literal["zoom"] = "zoom"
+    inicio: float = Field(0.0, ge=0, le=36000)
+    duracion: float = Field(2.0, ge=0.2, le=600)
+    zoom: float = Field(1.3, ge=1, le=4)
+    x: float = Field(50.0, ge=0, le=100)
+    y: float = Field(50.0, ge=0, le=100)
+    entrada: float = Field(0.4, ge=0, le=600)
+    salida: float = Field(0.4, ge=0, le=600)
+
+
 class GuardarEntrada(BaseModel):
     inicio: float
     fin: float
@@ -181,6 +194,8 @@ class GuardarEntrada(BaseModel):
     correcciones: dict[str, str] = {}
     marcaAgua: MarcaEntrada | None = None  # si no se manda, la marca del clip no se toca
     recorteManual: RecorteEntrada | None = None  # si no se manda, el recorte del clip no se toca
+    efectos: list[EfectoEntrada] | None = None  # si no se manda, los efectos del clip no se tocan
+    subtitulos: bool | None = None  # si no se manda, no se toca (False = sin subtítulos)
 
 class EstadoEntrada(BaseModel):
     estado: Literal["pendiente", "aprobado", "descartado"]
@@ -279,6 +294,14 @@ def guardar_clip(clip_id: str, datos: GuardarEntrada):
     r = datos.recorteManual
     if r is not None:
         extra["recorte_manual"] = {"x": r.x, "y": r.y, "zoom": r.zoom} if r.activo else False  # False = recorte centrado
+    if datos.efectos is not None:
+        extra["efectos"] = [
+            {"tipo": e.tipo, "inicio": e.inicio, "duracion": e.duracion, "zoom": e.zoom,
+             "x": e.x, "y": e.y, "entrada": e.entrada, "salida": e.salida}
+            for e in datos.efectos
+        ]  # lista vacía = quitar todos los efectos
+    if datos.subtitulos is not None:
+        extra["subtitulos"] = datos.subtitulos
 
     with TRABAJOS_LOCK:
         previo = TRABAJOS.get(clip_id)

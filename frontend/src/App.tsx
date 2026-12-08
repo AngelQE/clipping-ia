@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ChangeEvent, ReactNode } from 'react'
 import { Check, Pause, Play, Plus, RefreshCw, Save, Undo2, Upload, X } from 'lucide-react'
 import { cambiarEstado, cancelarProceso, cancelarTrabajo, guardarClip, listarClips, listarPalabras, listarTrabajos } from './api'
+import EfectosPanel from './components/EfectosPanel'
 import EncuadrePanel from './components/EncuadrePanel'
 import EstiloPanel from './components/EstiloPanel'
 import MarcaPanel from './components/MarcaPanel'
@@ -10,6 +11,7 @@ import PreviewStage from './components/PreviewStage'
 import Timeline from './components/Timeline'
 import TituloPanel from './components/TituloPanel'
 import { clipsDemo } from './demo'
+import { SIN_EFECTOS, crearZoom } from './efectos'
 import { MARCA_NINGUNA } from './marcaDefecto'
 import { RECORTE_NINGUNO } from './recorteDefecto'
 import NuevoVideo from './components/NuevoVideo'
@@ -17,7 +19,7 @@ import { useProcesos } from './hooks/useProcesos'
 import { clamp } from './lib/num'
 import { formatTime } from './lib/time'
 import { useAncho } from './lib/useAncho'
-import type { Clip, EstiloSub, Estado, MarcaAgua, Palabra, RecorteManual, TituloVideo, Trabajo } from './types'
+import type { Clip, Efecto, EstiloSub, Estado, MarcaAgua, Palabra, RecorteManual, TituloVideo, Trabajo } from './types'
 import { usePausa } from './hooks/usePausa'
 
 type Modo = 'cargando' | 'real' | 'demo' | 'error'
@@ -33,7 +35,7 @@ const NOMBRE: Record<Filtro, string> = {
 }
 
 const firma = (c: Clip) =>
-  JSON.stringify([c.inicio, c.fin, c.tituloVideo, c.estiloSub, c.correcciones, c.marcaAgua, c.recorteManual])
+  JSON.stringify([c.inicio, c.fin, c.tituloVideo, c.estiloSub, c.correcciones, c.marcaAgua, c.recorteManual, c.efectos, c.subtitulos])
 const recortar = (texto: string, max = 40) => (texto.length > max ? `${texto.slice(0, max - 1)}…` : texto)
 const espera = (ms: number) => new Promise((ok) => setTimeout(ok, ms))
 
@@ -84,7 +86,8 @@ export default function App() {
   const [trabajos, setTrabajos] = useState<Record<string, Trabajo>>({}) // regeneraciones en marcha, por clip
   const [cancelando, setCancelando] = useState<Record<string, boolean>>({})
   const [aviso, setAviso] = useState<{ tipo: 'ok' | 'error' | 'info'; texto: string } | null>(null)
-  const [pestana, setPestana] = useState<'titulo' | 'subtitulos' | 'marca' | 'encuadre'>('titulo')
+  const [pestana, setPestana] = useState<'titulo' | 'subtitulos' | 'marca' | 'encuadre' | 'efectos'>('titulo')
+  const [efectoSel, setEfectoSel] = useState<{ id: string; i: number } | null>(null) // bloque elegido en Efectos
   const [palabras, setPalabras] = useState<Record<string, Palabra[]>>({})
   const [nuevoAbierto, setNuevoAbierto] = useState(false)
 
@@ -219,6 +222,8 @@ export default function App() {
   const bloqueado = !!trabajoSel // el clip se está regenerando: no se edita ni se aprueba
   const activos = Object.values(trabajos)
   const videoSrc = modo === 'demo' ? videoLocal : sel?.videoUrl || null
+  const efectos = sel?.efectos ?? SIN_EFECTOS
+  const iEfecto = efectoSel && sel && efectoSel.id === sel.id && efectos[efectoSel.i] ? efectoSel.i : null
 
   const conteo: Record<Filtro, number> = {
     todos: clips.length,
@@ -266,6 +271,42 @@ export default function App() {
   const actualizarRecorte = (cambios: Partial<RecorteManual>) => {
     if (!sel) return
     actualizarClip({ recorteManual: { ...(sel.recorteManual ?? RECORTE_NINGUNO), ...cambios } })
+  }
+
+  // Efectos: bloques con tiempos en segundos desde el inicio del clip
+  const agregarZoom = () => {
+    if (!sel) return
+    const t = (videoRef.current?.currentTime ?? sel.inicio) - sel.inicio
+    const inicio = clamp(Math.round(t * 10) / 10, 0, Math.max(0, sel.fin - sel.inicio - 0.5))
+    actualizarClip({ efectos: [...efectos, crearZoom(inicio)] })
+    setEfectoSel({ id: sel.id, i: efectos.length })
+  }
+
+  const cambiarEfecto = (i: number, cambios: Partial<Efecto>) => {
+    if (!sel) return
+    if (Object.values(cambios).some((v) => typeof v === 'number' && !Number.isFinite(v))) return
+    actualizarClip({
+      efectos: efectos.map((e, k) => {
+        if (k !== i) return e
+        const n = { ...e, ...cambios }
+        return {
+          ...n,
+          inicio: clamp(n.inicio, 0, 36000),
+          duracion: clamp(n.duracion, 0.2, 600),
+          zoom: clamp(n.zoom, 1, 4),
+          x: clamp(n.x, 0, 100),
+          y: clamp(n.y, 0, 100),
+          entrada: clamp(n.entrada, 0, n.duracion),
+          salida: clamp(n.salida, 0, n.duracion),
+        }
+      }),
+    })
+  }
+
+  const quitarEfecto = (i: number) => {
+    if (!sel) return
+    actualizarClip({ efectos: efectos.filter((_, k) => k !== i) })
+    setEfectoSel(null)
   }
 
   const corregirPalabra = (i: number, texto: string | null) => {
@@ -795,7 +836,7 @@ export default function App() {
                   videoSrc={videoSrc}
                   onVideoListo={alVideoListo}
                   subtitulos={
-                    pestana === 'subtitulos'
+                    pestana === 'subtitulos' && sel.subtitulos !== false
                       ? {
                           estilo: sel.estiloSub,
                           palabras: palabras[sel.id] ?? null,
@@ -815,6 +856,15 @@ export default function App() {
                     datos: sel.recorteManual ?? RECORTE_NINGUNO,
                     activa: pestana === 'encuadre',
                     onChange: actualizarRecorte,
+                  }}
+                  efectos={{
+                    lista: efectos,
+                    clipInicio: sel.inicio,
+                    elegirPunto: pestana === 'efectos' && iEfecto !== null,
+                    punto: iEfecto !== null ? { x: efectos[iEfecto].x, y: efectos[iEfecto].y } : null,
+                    onElegirPunto: (x, y) => {
+                      if (iEfecto !== null) cambiarEfecto(iEfecto, { x, y })
+                    },
                   }}
                   formato={sel.recorteManual?.activo ? 'recorte' : sel.formato}
                 />
@@ -850,15 +900,15 @@ export default function App() {
               <h2 className="text-xs font-medium uppercase tracking-wider text-muted">Por qué se eligió</h2>
               <p className="mb-5 mt-1.5 text-sm leading-relaxed">{sel.razon || 'Sin explicación guardada.'}</p>
 
-              <div role="tablist" aria-label="Ajustes" className="mb-4 grid grid-cols-4 gap-1 rounded-lg bg-bg p-1 text-xs">
-                {(['titulo', 'subtitulos', 'marca', 'encuadre'] as const).map((p) => (
+              <div role="tablist" aria-label="Ajustes" className="mb-4 grid grid-cols-3 gap-1 rounded-lg bg-bg p-1 text-sm">
+                {(['titulo', 'subtitulos', 'marca', 'encuadre', 'efectos'] as const).map((p) => (
                   <button
                     key={p}
                     type="button"
                     role="tab"
                     aria-selected={pestana === p}
                     onClick={() => setPestana(p)}
-                    className={`press rounded-md px-1 py-1.5 ${
+                    className={`press rounded-md px-2 py-1.5 ${
                       pestana === p ? 'bg-raised text-white' : 'text-muted hover:text-white'
                     }`}
                   >
@@ -868,7 +918,9 @@ export default function App() {
                         ? 'Subtítulos'
                         : p === 'marca'
                           ? 'Marca'
-                          : 'Encuadre'}
+                          : p === 'encuadre'
+                            ? 'Encuadre'
+                            : 'Efectos'}
                   </button>
                 ))}
               </div>
@@ -898,8 +950,29 @@ export default function App() {
                 />
               )}
 
+              {pestana === 'efectos' && (
+                <EfectosPanel
+                  efectos={efectos}
+                  seleccionado={iEfecto}
+                  duracionClip={sel.fin - sel.inicio}
+                  onSeleccionar={(i: number) => setEfectoSel({ id: sel.id, i })}
+                  onAgregar={agregarZoom}
+                  onCambiar={cambiarEfecto}
+                  onQuitar={quitarEfecto}
+                  onVer={(i: number) => irA(sel.inicio + efectos[i].inicio + efectos[i].duracion / 2)}
+                />
+              )}
+
               {pestana === 'subtitulos' && (
                 <>
+                  <label className="mb-4 flex items-center justify-between gap-3 text-sm">
+                    Mostrar subtítulos en el video
+                    <input
+                      type="checkbox"
+                      checked={sel.subtitulos !== false}
+                      onChange={(e) => actualizarClip({ subtitulos: e.target.checked })}
+                    />
+                  </label>
                   <EstiloPanel estilo={sel.estiloSub} onChange={actualizarEstilo} servidor={modo === 'real'} />
                   <h3 className="mb-2 mt-6 text-xs font-medium uppercase tracking-wider text-muted">
                     Palabras del clip

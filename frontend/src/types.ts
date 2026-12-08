@@ -24,6 +24,18 @@ export interface RecorteManual {
   zoom: number // 1 = la ventana más grande posible; 2 = el doble de cerca (máximo 4)
 }
 
+/** Un bloque de efecto sobre la línea de tiempo del clip. Hoy solo existe el zoom. */
+export interface Efecto {
+  tipo: 'zoom'
+  inicio: number // segundos desde el inicio del clip
+  duracion: number // segundos
+  zoom: number // 1.4 = 40 % más cerca (máximo 4)
+  x: number // % del cuadro: punto hacia el que se acerca
+  y: number
+  entrada: number // segundos que tarda en acercarse (0 = de golpe)
+  salida: number // segundos que tarda en volver (0 = de golpe)
+}
+
 export interface EstiloSub {
   fuente: string
   tamano: number
@@ -61,6 +73,8 @@ export interface Clip {
   marcaAgua?: MarcaAgua
   formato?: 'original' | 'recorte' | 'borroso'
   recorteManual?: RecorteManual
+  efectos?: Efecto[]
+  subtitulos?: boolean // si los subtítulos van quemados en el video (por defecto sí)
   estiloSub: EstiloSub
   correcciones: Record<string, string> // palabras corregidas aún sin guardar: posición -> texto nuevo
 }
