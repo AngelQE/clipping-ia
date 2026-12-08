@@ -935,6 +935,15 @@ export default function App() {
                 onMoverEfecto={cambiarEfecto}
                 onCrearEfecto={(t) => agregarZoom(t)}
                 onQuitarEfecto={quitarEfecto}
+                luces={luces}
+                luzSel={iLuz}
+                onSeleccionarLuz={(i) => {
+                  setLuzSel(i === null ? null : { id: sel.id, i })
+                  if (i !== null) setPestana('luz')
+                }}
+                onMoverLuz={cambiarLuz}
+                onCrearLuz={(t) => agregarLuz(t)}
+                onQuitarLuz={quitarLuz}
               />
             )}
           </div>

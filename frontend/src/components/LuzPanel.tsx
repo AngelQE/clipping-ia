@@ -1,4 +1,5 @@
 import { Eye, Plus, Trash2 } from 'lucide-react'
+import { resumenLuz } from '../efectos'
 import type { Luz } from '../types'
 import { Campo } from './TituloPanel'
 
@@ -23,16 +24,6 @@ const PRESETS: { nombre: string; valores: Partial<Luz> }[] = [
   { nombre: 'Más color', valores: { brillo: 0, contraste: 1.1, saturacion: 1.6 } },
   { nombre: 'Destello', valores: { brillo: 0.6, contraste: 1, saturacion: 1, duracion: 0.4, entrada: 0, salida: 0.3 } },
 ]
-
-/** Un resumen corto de lo que hace el bloque, para la lista. */
-const resumen = (l: Luz) => {
-  const partes: string[] = []
-  if (Math.abs(l.brillo) > 0.001) partes.push(l.brillo < 0 ? 'Oscurece' : 'Aclara')
-  if (l.saturacion < 0.05) partes.push('B/N')
-  else if (Math.abs(l.saturacion - 1) > 0.001) partes.push(l.saturacion < 1 ? 'Menos color' : 'Más color')
-  if (Math.abs(l.contraste - 1) > 0.001) partes.push(l.contraste < 1 ? 'Menos contraste' : 'Más contraste')
-  return partes.join(' · ') || 'Sin cambios'
-}
 
 export default function LuzPanel({
   luces,
@@ -70,7 +61,7 @@ export default function LuzPanel({
                   i === seleccionado ? 'border-accent bg-raised' : 'border-line hover:bg-raised'
                 }`}
               >
-                <span className="truncate">{resumen(x)}</span>
+                <span className="truncate">{resumenLuz(x)}</span>
                 <span className="tnum shrink-0 text-xs text-muted">
                   {x.inicio.toFixed(1)} s · dura {x.duracion.toFixed(1)} s
                 </span>

@@ -144,3 +144,13 @@ export function luzEn(luces: Luz[], t: number) {
   }
   return { brillo, contraste: 1 + contraste, saturacion: 1 + saturacion }
 }
+
+/** Un resumen corto de lo que hace un bloque de luz (para la lista y para la línea de tiempo). */
+export const resumenLuz = (l: Luz) => {
+  const partes: string[] = []
+  if (Math.abs(l.brillo) > 0.001) partes.push(l.brillo < 0 ? 'Oscurece' : 'Aclara')
+  if (l.saturacion < 0.05) partes.push('B/N')
+  else if (Math.abs(l.saturacion - 1) > 0.001) partes.push(l.saturacion < 1 ? 'Menos color' : 'Más color')
+  if (Math.abs(l.contraste - 1) > 0.001) partes.push(l.contraste < 1 ? 'Menos contraste' : 'Más contraste')
+  return partes.join(' · ') || 'Sin cambios'
+}
