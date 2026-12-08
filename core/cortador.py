@@ -435,7 +435,7 @@ def regenerar_clip(ruta_json, correcciones=None, estilo_sub=None, inicio=None, f
     if recorte_manual is not _SIN_CAMBIO:
         datos["recorte_manual"] = normalizar_recorte(recorte_manual)  # False o vacío = recorte centrado
         if datos["recorte_manual"]:
-                       datos["formato"] = "recorte"   # un recorte manual solo tiene sentido en formato "recorte"
+            datos["formato"] = "recorte"   # un recorte manual solo tiene sentido en formato "recorte"
     if efectos is not _SIN_CAMBIO:
         datos["efectos"] = normalizar_efectos(efectos)  # lista vacía = quitar todos los efectos
     if subtitulos is not _SIN_CAMBIO:

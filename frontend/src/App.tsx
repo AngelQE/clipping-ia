@@ -11,7 +11,7 @@ import PreviewStage from './components/PreviewStage'
 import Timeline from './components/Timeline'
 import TituloPanel from './components/TituloPanel'
 import { clipsDemo } from './demo'
-import { SIN_EFECTOS, crearZoom } from './efectos'
+import { SIN_EFECTOS, crearZoomLibre, ubicarEnPista } from './efectos'
 import { MARCA_NINGUNA } from './marcaDefecto'
 import { RECORTE_NINGUNO } from './recorteDefecto'
 import NuevoVideo from './components/NuevoVideo'
@@ -274,33 +274,35 @@ export default function App() {
   }
 
   // Efectos: bloques con tiempos en segundos desde el inicio del clip
-  const agregarZoom = () => {
+  // `en` = segundo del clip donde crearlo (doble clic en la pista); sin él, donde está el cursor del video
+  const agregarZoom = (en?: number) => {
     if (!sel) return
-    const t = (videoRef.current?.currentTime ?? sel.inicio) - sel.inicio
-    const inicio = clamp(Math.round(t * 10) / 10, 0, Math.max(0, sel.fin - sel.inicio - 0.5))
-    actualizarClip({ efectos: [...efectos, crearZoom(inicio)] })
+    const t = en ?? (videoRef.current?.currentTime ?? sel.inicio) - sel.inicio
+    const nuevo = crearZoomLibre(efectos, t, sel.fin - sel.inicio)
+    if (!nuevo) {
+      setAviso({ tipo: 'info', texto: 'No hay espacio libre para un zoom en ese punto' })
+      return
+    }
+    actualizarClip({ efectos: [...efectos, nuevo] })
     setEfectoSel({ id: sel.id, i: efectos.length })
   }
 
-  const cambiarEfecto = (i: number, cambios: Partial<Efecto>) => {
-    if (!sel) return
+  const cambiarEfecto = (i: number, cambios: Partial<Efecto>, ancla: 'mover' | 'izq' | 'der' = 'mover') => {
+    if (!sel || !efectos[i]) return
     if (Object.values(cambios).some((v) => typeof v === 'number' && !Number.isFinite(v))) return
-    actualizarClip({
-      efectos: efectos.map((e, k) => {
-        if (k !== i) return e
-        const n = { ...e, ...cambios }
-        return {
-          ...n,
-          inicio: clamp(n.inicio, 0, 36000),
-          duracion: clamp(n.duracion, 0.2, 600),
-          zoom: clamp(n.zoom, 1, 4),
-          x: clamp(n.x, 0, 100),
-          y: clamp(n.y, 0, 100),
-          entrada: clamp(n.entrada, 0, n.duracion),
-          salida: clamp(n.salida, 0, n.duracion),
-        }
-      }),
-    })
+    const n = { ...efectos[i], ...cambios }
+    // Inicio y duración se acomodan para no montarse en otro bloque de la misma pista ni salirse del clip
+    const lugar = ubicarEnPista(efectos, i, { inicio: n.inicio, duracion: n.duracion }, sel.fin - sel.inicio, ancla)
+    const nuevo: Efecto = {
+      ...n,
+      ...lugar,
+      zoom: clamp(n.zoom, 1, 4),
+      x: clamp(n.x, 0, 100),
+      y: clamp(n.y, 0, 100),
+      entrada: clamp(n.entrada, 0, lugar.duracion),
+      salida: clamp(n.salida, 0, lugar.duracion),
+    }
+    actualizarClip({ efectos: efectos.map((e, k) => (k === i ? nuevo : e)) })
   }
 
   const quitarEfecto = (i: number) => {
@@ -883,6 +885,15 @@ export default function App() {
                 fps={fps}
                 onFps={setFps}
                 onCambio={actualizarClip}
+                efectos={efectos}
+                efectoSel={iEfecto}
+                onSeleccionarEfecto={(i) => {
+                  setEfectoSel(i === null ? null : { id: sel.id, i })
+                  if (i !== null) setPestana('efectos')
+                }}
+                onMoverEfecto={cambiarEfecto}
+                onCrearEfecto={(t) => agregarZoom(t)}
+                onQuitarEfecto={quitarEfecto}
               />
             )}
           </div>
@@ -956,7 +967,7 @@ export default function App() {
                   seleccionado={iEfecto}
                   duracionClip={sel.fin - sel.inicio}
                   onSeleccionar={(i: number) => setEfectoSel({ id: sel.id, i })}
-                  onAgregar={agregarZoom}
+                  onAgregar={() => agregarZoom()}
                   onCambiar={cambiarEfecto}
                   onQuitar={quitarEfecto}
                   onVer={(i: number) => irA(sel.inicio + efectos[i].inicio + efectos[i].duracion / 2)}

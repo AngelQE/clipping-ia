@@ -13,6 +13,7 @@ import {
 } from 'lucide-react'
 import { clamp } from '../lib/num'
 import { formatTime } from '../lib/time'
+import type { Efecto } from '../types'
 
 const DURACION_MINIMA = 1 // segundos
 const FPS_OPCIONES = [24, 25, 30, 50, 60]
@@ -32,6 +33,16 @@ interface Props {
   fps: number
   onFps: (fps: number) => void
   onCambio: (cambios: { inicio?: number; fin?: number }) => void
+  efectos: Efecto[]
+  efectoSel: number | null
+  onSeleccionarEfecto: (i: number | null) => void
+  onMoverEfecto: (
+    i: number,
+    deseado: { inicio: number; duracion: number },
+    ancla: 'mover' | 'izq' | 'der',
+  ) => void
+  onCrearEfecto: (inicioRelativo: number) => void
+  onQuitarEfecto: (i: number) => void
 }
 
 const aMilis = (n: number) => Math.round(n * 1000) / 1000
@@ -226,6 +237,12 @@ function LineaDeTiempo({
   fps,
   onFps,
   onCambio,
+  efectos,
+  efectoSel,
+  onSeleccionarEfecto,
+  onMoverEfecto,
+  onCrearEfecto,
+  onQuitarEfecto,
 }: Props & { videoSrc: string }) {
   const [v0, v1] = ventana
   const duracionVentana = Math.max(v1 - v0, 0.001)
@@ -485,6 +502,63 @@ function LineaDeTiempo({
     }
   }
 
+  // --- Pista de efectos: arrastrar un bloque lo mueve; sus bordes lo estiran ---
+  const arrastreEfecto = useRef<{
+    i: number
+    modo: 'mover' | 'izq' | 'der'
+    t: number
+    inicio: number
+    duracion: number
+  } | null>(null)
+
+  const alPresionarEfecto = (i: number, modo: 'mover' | 'izq' | 'der', e: PointerEvent<HTMLDivElement>) => {
+    e.stopPropagation()
+    if (e.button !== 0) return
+    e.currentTarget.setPointerCapture(e.pointerId)
+    arrastrando.current = true
+    onSeleccionarEfecto(i)
+    arrastreEfecto.current = {
+      i,
+      modo,
+      t: tiempoDesdePuntero(e.clientX),
+      inicio: efectos[i].inicio,
+      duracion: efectos[i].duracion,
+    }
+  }
+
+  const alMoverEfecto = (e: PointerEvent<HTMLDivElement>) => {
+    const a = arrastreEfecto.current
+    if (!a) return
+    const f = 1 / fps
+    const ajustar = (n: number) => aMilis(Math.round(n / f) * f) // a cuadros, como las manijas del clip
+    const d = tiempoDesdePuntero(e.clientX) - a.t
+    if (a.modo === 'mover') onMoverEfecto(a.i, { inicio: ajustar(a.inicio + d), duracion: a.duracion }, 'mover')
+    else if (a.modo === 'der') onMoverEfecto(a.i, { inicio: a.inicio, duracion: ajustar(a.duracion + d) }, 'der')
+    else onMoverEfecto(a.i, { inicio: ajustar(a.inicio + d), duracion: a.duracion }, 'izq')
+  }
+
+  const alSoltarEfecto = () => {
+    arrastreEfecto.current = null
+    arrastrando.current = false
+  }
+
+  const alTeclearEfecto = (i: number, e: KeyboardEvent<HTMLDivElement>) => {
+    const ef = efectos[i]
+    const paso = e.shiftKey ? 1 : 1 / fps
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      e.preventDefault()
+      const inicio = aMilis(ef.inicio + (e.key === 'ArrowLeft' ? -paso : paso))
+      onMoverEfecto(i, { inicio, duracion: ef.duracion }, 'mover')
+    } else if (e.key === 'Delete' || e.key === 'Backspace') {
+      e.preventDefault()
+      onQuitarEfecto(i)
+    } else if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault()
+      e.stopPropagation() // la barra espaciadora de la sección reproduce; aquí solo selecciona
+      onSeleccionarEfecto(i)
+    }
+  }
+
   // Buscar con el puntero: en la regla con cualquier dedo o ratón; en las miniaturas solo con ratón
   // (con el dedo, las miniaturas se desplazan)
   const alPresionarPista = (e: PointerEvent<HTMLDivElement>, enRegla: boolean) => {
@@ -673,8 +747,58 @@ function LineaDeTiempo({
             <Miniaturas imagenes={miniaturas} anchoTotal={anchoTotal} />
           </div>
 
+          {/* Pista de efectos (zoom): arrastra un bloque para moverlo, sus bordes para estirarlo */}
+          <div
+            className="relative h-8 border-t border-line bg-[#0c1117]"
+            title="Doble clic en un espacio libre para crear un zoom"
+            onPointerDown={(e) => {
+              if (e.target === e.currentTarget) onSeleccionarEfecto(null)
+            }}
+            onDoubleClick={(e) => {
+              if (e.target === e.currentTarget) onCrearEfecto(tiempoDesdePuntero(e.clientX) - inicio)
+            }}
+          >
+            <span className="pointer-events-none sticky left-1 z-10 ml-1 inline-block text-[10px] leading-8 text-muted">
+              Zoom
+            </span>
+            {efectos.map((e, i) => {
+              if (e.tipo !== 'zoom') return null
+              const activo = i === efectoSel
+              return (
+                <div
+                  key={i}
+                  role="button"
+                  tabIndex={0}
+                  aria-pressed={activo}
+                  aria-label={`Zoom ${e.zoom.toFixed(2)} veces: empieza en ${e.inicio.toFixed(1)} s y dura ${e.duracion.toFixed(1)} s. Flechas para mover, Supr para borrar.`}
+                  onPointerDown={(ev) => alPresionarEfecto(i, 'mover', ev)}
+                  onPointerMove={alMoverEfecto}
+                  onPointerUp={alSoltarEfecto}
+                  onPointerCancel={alSoltarEfecto}
+                  onKeyDown={(ev) => alTeclearEfecto(i, ev)}
+                  className={`absolute inset-y-1 flex cursor-grab touch-none items-center overflow-hidden rounded-md border text-[11px] ${
+                    activo ? 'border-accent bg-accent/30 text-white' : 'border-line bg-raised text-muted hover:text-white'
+                  }`}
+                  style={{ left: (inicio + e.inicio - v0) * px, width: Math.max(e.duracion * px, 8) }}
+                >
+                  <span className="pointer-events-none truncate px-2.5">Zoom {e.zoom.toFixed(2)}×</span>
+                  <div
+                    aria-hidden
+                    onPointerDown={(ev) => alPresionarEfecto(i, 'izq', ev)}
+                    className="absolute inset-y-0 left-0 w-2 cursor-ew-resize"
+                  />
+                  <div
+                    aria-hidden
+                    onPointerDown={(ev) => alPresionarEfecto(i, 'der', ev)}
+                    className="absolute inset-y-0 right-0 w-2 cursor-ew-resize"
+                  />
+                </div>
+              )
+            })}
+          </div>
+
           {/* Selección: lo de afuera se oscurece */}
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 top-6">
+          <div className="pointer-events-none absolute inset-x-0 bottom-8 top-6">
             <div className="absolute inset-y-0 left-0 bg-black/60" style={{ width: Math.max(x0, 0) }} />
             <div
               className="absolute inset-y-0 bg-black/60"
@@ -717,7 +841,8 @@ function LineaDeTiempo({
       <p className="mt-3 text-xs leading-relaxed text-muted">
         Arrastra las manijas, o enfócalas con Tab y usa las flechas (Mayús = 1 segundo). Coma y punto avanzan un
         cuadro; la barra espaciadora reproduce. Ctrl + rueda hace zoom. Arrastra sobre la regla para recorrer el
-        video.
+        video. En la fila Zoom: arrastra un bloque para moverlo, sus bordes para estirarlo, haz doble clic en un
+        espacio libre para crear uno y pulsa Supr para borrar el elegido.
       </p>
     </section>
   )
