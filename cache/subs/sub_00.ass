@@ -12,4 +12,4 @@ Style: Titulo,Arial,64,&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,-1,0,0,0,100,
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
-Dialogue: 1,0:00:00.00,0:00:34.56,Titulo,,0,0,0,,{\an5\pos(540,533)\fad(250,0)}Intento de robar un tren,\Ncarajo
+Dialogue: 1,0:00:00.00,0:03:03.00,Titulo,,0,0,0,,{\an5\pos(540,458)\fad(250,0)}El SUJETO LO HACE DE\NNUEVO

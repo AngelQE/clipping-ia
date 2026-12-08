@@ -1442,8 +1442,8 @@
   "subtitulos": false,
   "luces": [
     {
-      "inicio": 18.75,
-      "duracion": 2.0,
+      "inicio": 19.05,
+      "duracion": 10.08,
       "brillo": -0.25,
       "contraste": 1.0,
       "saturacion": 1.0,
@@ -1452,7 +1452,7 @@
     },
     {
       "inicio": 0.88,
-      "duracion": 3.6,
+      "duracion": 5.04,
       "brillo": 0.4,
       "contraste": 1.4,
       "saturacion": 1.0,
@@ -1460,8 +1460,8 @@
       "salida": 0.4
     },
     {
-      "inicio": 9.1,
-      "duracion": 4.0,
+      "inicio": 7.67,
+      "duracion": 8.74,
       "brillo": 0.0,
       "contraste": 1.0,
       "saturacion": 0,

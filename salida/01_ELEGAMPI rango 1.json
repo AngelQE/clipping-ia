@@ -1,0 +1,44 @@
+{
+  "archivo": "salida\\01_ELEGAMPI rango 1.mp4",
+  "video": "C:\\Proyectos\\clipping-ia\\videos\\ELEGAMPI.mp4",
+  "inicio": 0.0,
+  "fin": 183.0,
+  "ventana": null,
+  "titulo": "ELEGAMPI rango 1",
+  "titulo_video": {
+    "texto": "El SUJETO LO HACE DE NUEVO",
+    "x": 50.0,
+    "y": 23.9,
+    "tamano": 64.0
+  },
+  "marca_agua": null,
+  "razon": "",
+  "puntaje": null,
+  "tipo": null,
+  "formato": "recorte",
+  "idioma": "es",
+  "estilo_sub": {
+    "fuente": "Arial",
+    "tamano": 56,
+    "color_texto": "#FFFFFF",
+    "color_resaltado": "#FFFF00",
+    "color_borde": "#000000",
+    "grosor_borde": 5,
+    "negrita": true,
+    "mayusculas": true,
+    "resaltar": true,
+    "max_palabras": 4,
+    "posicion": 27
+  },
+  "palabras": [],
+  "recorte_manual": {
+    "x": 39.0,
+    "y": 50.0,
+    "zoom": 1
+  },
+  "efectos": [],
+  "subtitulos": true,
+  "luces": [],
+  "estado": "aprobado",
+  "estado_fecha": "2026-12-08T18:31:23"
+}

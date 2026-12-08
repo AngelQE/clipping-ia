@@ -1,0 +1,31 @@
+{
+  "archivo": "salida\\01_Javi rango 1.mp4",
+  "video": "C:\\Proyectos\\clipping-ia\\videos\\Javi.mp4",
+  "inicio": 0.0,
+  "fin": 166.0,
+  "ventana": null,
+  "titulo": "Javi rango 1",
+  "titulo_video": null,
+  "marca_agua": null,
+  "razon": "",
+  "puntaje": null,
+  "tipo": null,
+  "formato": "original",
+  "idioma": "es",
+  "estilo_sub": {
+    "fuente": "Arial",
+    "tamano": 56.0,
+    "color_texto": "#FFFFFF",
+    "color_resaltado": "#FFFF00",
+    "color_borde": "#000000",
+    "grosor_borde": 5.0,
+    "negrita": true,
+    "mayusculas": true,
+    "resaltar": true,
+    "max_palabras": 4,
+    "posicion": 27.0
+  },
+  "palabras": [],
+  "estado": "descartado",
+  "estado_fecha": "2026-12-08T17:51:12"
+}
