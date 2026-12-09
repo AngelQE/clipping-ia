@@ -5,7 +5,7 @@ import { listarVideos, procesarVideo, subirVideo } from '../api'
 import type { VideoLocal } from '../api'
 
 type Origen = 'subir' | 'link' | 'pc'
-type ModoProceso = 'ia' | 'rangos' | 'partes'
+type ModoProceso = 'ia' | 'rangos' | 'partes' | 'completo'
 type Duracion = 'auto' | 'corto' | 'medio' | 'largo' | 'rango'
 interface Rango {
   ini: string
@@ -291,9 +291,10 @@ export default function NuevoVideo({ onCerrar, onLanzado }: Props) {
         throw new Error('Cada rango necesita inicio y fin (por ejemplo 05:12)')
       }
       resto.rangos = llenos.map((r) => [r.ini.trim(), r.fin.trim()])
-    } else {
+    } else if (modo === 'partes') {
       resto.n_partes = entero(nPartes, 'Número de partes', 2, 50)
     }
+    // modo 'completo': no se manda nada más, el servidor usa el video entero
     return { origenCuerpo, resto }
   }
 
@@ -466,6 +467,8 @@ export default function NuevoVideo({ onCerrar, onLanzado }: Props) {
               {modo === 'ia' && 'La IA transcribe el video, elige los mejores momentos y los corta.'}
               {modo === 'rangos' && 'Tú dices exactamente qué tramos cortar. La IA no elige nada.'}
               {modo === 'partes' && 'Divide el video (o un tramo) en partes iguales y en orden, para subirlas una tras otra.'}
+              {modo === 'completo' &&
+                'El video ya está cortado: se usa entero, de principio a fin, como un solo clip. No tienes que poner tiempos. Con subtítulos tarda según lo que dure el video.'}
             </p>
 
             {modo === 'ia' && (
@@ -594,7 +597,7 @@ export default function NuevoVideo({ onCerrar, onLanzado }: Props) {
             <Casilla etiqueta="Poner un título dentro del video" valor={tituloVideo} onChange={setTituloVideo} />
             {tituloVideo && modo !== 'ia' && (
               <p className="text-xs text-muted">
-                Con rangos o partes el título es el nombre del clip. Después lo puedes editar en la revisión.
+                Con rangos, partes o «usar tal cual» el título es el nombre del clip. Después lo puedes editar en la revisión.
               </p>
             )}
           </Seccion>
