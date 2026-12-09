@@ -419,6 +419,9 @@ def cortar_clips(ruta_video, clips, carpeta_salida="salida", formato="borroso",
             palabras_clip = _palabras_del_tramo(palabras_abs, c["inicio"], c["fin"])
             _informe_cobertura(i, palabras_clip, c["fin"] - c["inicio"])
 
+        if c.get("ventana"):   # un clip puede traer su ventana (video ya cortado: [0, duración])
+            ventana = [round(c["ventana"][0], 3), round(c["ventana"][1], 3)]
+
         if not _renderizar(ruta_video, c["inicio"], c["fin"], destino, formato,
                            palabras_clip, estilo_sub, i, titulo_cfg, marca=marca_cfg):
             continue

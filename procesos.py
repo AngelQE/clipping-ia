@@ -13,7 +13,7 @@ from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
 
 from core.pausa import esperar_si_pausado
-from core.cortador import Cancelado, a_segundos, cortar_clips
+from core.cortador import Cancelado, _nombre_seguro, a_segundos, cortar_clips
 from core.descarga import descargar
 from core.llm import liberar_ollama
 from core.pipeline import procesar_video
@@ -21,6 +21,7 @@ from core.subtitulos import ESTILO_DEFECTO
 from core.transcripcion import liberar_modelo
 
 CARPETA_VIDEOS = "videos"
+CARPETA_SALIDA = "salida"
 EXTENSIONES = {".mp4", ".mov", ".mkv", ".webm", ".avi", ".m4v"}
 LIMITE_SUBIDA = 8 * 1024**3  # 8 GB
 DURACIONES = {"corto", "medio", "largo", "auto"}
@@ -64,7 +65,7 @@ class Origen(BaseModel):
 
 class ProcesarEntrada(BaseModel):
     origen: Origen
-    modo: Literal["ia", "rangos", "partes"] = "ia"
+    modo: Literal["ia", "rangos", "partes", "completo"] = "ia"
     formato: Literal["original", "recorte", "borroso"] = "borroso"
     subtitulos: bool = True
     idioma: str | None = None            # None o "auto" = detectar
@@ -103,6 +104,8 @@ def _preparar(e: ProcesarEntrada) -> dict:
         raise HTTPException(
             422, "Con un archivo propio, el tramo solo funciona al dividir en partes. "
                  "Para la IA usa el video completo o un link con tramo.")
+    if e.modo == "completo" and o.tipo == "archivo" and (o.desde_min is not None or o.hasta_min is not None):
+        raise HTTPException(422, "Con «usar tal cual» el video se usa entero: no pongas tramo.")
 
     tipo = e.tipo.strip().lower() or "auto"   # "Largo" y "largo" son lo mismo
 
@@ -156,6 +159,16 @@ def _duracion_video(ruta: str) -> float:
         raise RuntimeError("No pude leer la duración del video")
 
 
+def _titulo_libre(base: str) -> str:
+    """Título que no pisa a un clip ya creado (los clips se guardan como 01_<título>)."""
+    corto = _nombre_seguro(base)[:40].strip() or "clip"
+    titulo, n = corto, 2
+    while os.path.exists(os.path.join(CARPETA_SALIDA, f"01_{titulo}.json")):
+        titulo = f"{corto} ({n})"
+        n += 1
+    return titulo
+
+
 def _ejecutar(p: Proceso, e: ProcesarEntrada, c: dict) -> None:
     # Si hay pausa, el proceso espera su turno aquí: sigue "en cola" y se puede cancelar
     esperar_si_pausado(p.cancelar, lambda: setattr(p, "mensaje", "En pausa (la GPU descansa)"))
@@ -195,6 +208,20 @@ def _ejecutar(p: Proceso, e: ProcesarEntrada, c: dict) -> None:
                 idioma=c["idioma"], estilo_sub=c["estilo"], titulo_en_video=titulo_video,
                 avance=decir, cancelar=p.cancelar,
             )
+        elif e.modo == "completo":
+            # El video ya está cortado: un solo clip de principio a fin, sin tiempos a mano
+            total = _duracion_video(ruta)
+            if total < 1:
+                raise RuntimeError("El video dura menos de 1 segundo")
+            revisar("Creando el clip…")
+            decir("Transcribiendo y creando el clip…" if e.subtitulos else "Creando el clip…")
+            clips = [{"inicio": 0.0, "fin": total, "titulo": _titulo_libre(base),
+                      "ventana": [0.0, total]}]
+            archivos = cortar_clips(ruta, clips, formato=e.formato, subtitulos=e.subtitulos,
+                                    idioma=c["idioma"], estilo_sub=c["estilo"],
+                                    titulo_en_video=titulo_video, margen=0.0)
+            if e.subtitulos:
+                liberar_modelo()
         else:
             if e.modo == "partes":
                 total = _duracion_video(ruta)
