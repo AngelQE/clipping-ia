@@ -461,6 +461,7 @@ export default function NuevoVideo({ onCerrar, onLanzado }: Props) {
                 { id: 'ia', texto: 'La IA elige' },
                 { id: 'rangos', texto: 'Por rangos' },
                 { id: 'partes', texto: 'Dividir en partes' },
+                { id: 'completo', texto: 'Usar tal cual' },
               ]}
             />
             <p className="text-xs text-muted">
