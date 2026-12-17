@@ -12,13 +12,27 @@
     "texto": "Fernan regresa en GTA V\n😂😂",
     "x": 50.0,
     "y": 21.6,
-    "tamano": 64.0
+    "tamano": 64.0,
+    "archivo_fuente": "recursos\\fuentes\\Goldman-Regular.ttf"
   },
   "razon": "El creador reacciona con burla y sorpresa al ver a Superman estrangulando al perrito, lo que contrasta con la idea de un superhéroe protector. La reacción es intensa y auténtica, con interjecciones y comentarios ingeniosos.",
   "puntaje": 9.0,
   "formato": "borroso",
   "idioma": "es",
-  "estilo_sub": {},
+  "estilo_sub": {
+    "fuente": "Arial",
+    "tamano": 56,
+    "color_texto": "#FFFFFF",
+    "color_resaltado": "#FFFF00",
+    "color_borde": "#000000",
+    "grosor_borde": 5,
+    "negrita": true,
+    "mayusculas": true,
+    "resaltar": true,
+    "max_palabras": 3,
+    "posicion": 27,
+    "archivo_fuente": "recursos\\fuentes\\Goldman-Regular.ttf"
+  },
   "palabras": [
     {
       "inicio": 0.0,
@@ -766,6 +780,11 @@
       "texto": "¡¿HUUUU?!"
     }
   ],
-  "estado": "aprobado",
-  "estado_fecha": "2026-11-21T16:21:25"
+  "estado": "pendiente",
+  "estado_fecha": "2026-11-21T16:21:25",
+  "marca_agua": null,
+  "recorte_manual": null,
+  "efectos": [],
+  "subtitulos": true,
+  "luces": []
 }
