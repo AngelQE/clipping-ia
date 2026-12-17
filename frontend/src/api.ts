@@ -173,6 +173,46 @@ export const subirRecurso = (tipo: TipoRecurso, archivo: File) =>
 export const borrarRecurso = (tipo: TipoRecurso, nombre: string) =>
   pedir<{ borrado: boolean }>(`/api/recursos/${tipo}/${enc(nombre)}`, { method: 'DELETE' })
 
+// --- Fuentes propias en la vista previa (el video final lo dibuja ffmpeg: aquí es aproximado) ---
+
+const familias = new Map<string, string>()
+
+/** Nombre de familia (seguro para CSS) con el que se registra en el navegador una fuente de tu biblioteca. */
+export function familiaRecurso(nombre: string): string {
+  let familia = familias.get(nombre)
+  if (!familia) {
+    familia = `fuente-recurso-${familias.size + 1}`
+    familias.set(nombre, familia)
+  }
+  return familia
+}
+
+const cargas = new Map<string, Promise<void>>()
+
+/** Carga en el navegador una fuente de tu biblioteca (una sola vez). Si falla, la vista previa usa otra. */
+export function cargarFuenteRecurso(nombre: string): Promise<void> {
+  let carga = cargas.get(nombre)
+  if (!carga) {
+    const fuente = new FontFace(familiaRecurso(nombre), `url("${urlRecurso('fuentes', nombre)}")`)
+    carga = fuente.load().then(
+      (f) => {
+        document.fonts.add(f)
+      },
+      () => {
+        cargas.delete(nombre) // si falla, se podrá reintentar
+      },
+    )
+    cargas.set(nombre, carga)
+  }
+  return carga
+}
+
+/** Valor de font-family para la vista previa: tu fuente de la biblioteca si hay una; si no, la instalada. */
+export function familiaCss(fuente: string | null | undefined, recurso: string | null | undefined): string | undefined {
+  if (recurso) return `${familiaRecurso(recurso)}, sans-serif`
+  return fuente || undefined
+}
+
 // --- Marca de agua predeterminada (ajustes.json en el servidor) ---
 
 export const cargarMarcaPredeterminada = () => pedir<{ marca: MarcaGuardada | null }>('/api/ajustes/marca')

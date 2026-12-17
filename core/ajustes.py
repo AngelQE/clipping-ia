@@ -3,11 +3,13 @@ import json
 import os
 import threading
 
+from core import recursos
 from core.subtitulos import ESTILO_DEFECTO
 
 RUTA = "ajustes.json"
 _LOCK = threading.Lock()
-# La ruta de una fuente propia no forma parte del predeterminado
+# La ruta de una fuente propia no forma parte del predeterminado: se guarda solo el NOMBRE del archivo
+# de la biblioteca (clave "fuente_recurso") y la ruta se arma al crear cada clip
 CLAVES = [k for k in ESTILO_DEFECTO if k != "archivo_fuente"]
 
 
@@ -29,15 +31,26 @@ def _escribir(datos: dict) -> None:
 
 
 def estilo_predeterminado() -> dict:
-    """El estilo de fábrica con lo que guardaste encima."""
+    """El estilo de fábrica con lo que guardaste encima.
+    Incluye "fuente_recurso": el nombre de una fuente de tu biblioteca (recursos/fuentes) o None.
+    Si ese archivo ya no existe, vale None."""
     guardado = _leer().get("estilo_sub")
     guardado = guardado if isinstance(guardado, dict) else {}
     base = {k: ESTILO_DEFECTO[k] for k in CLAVES}
-    return {**base, **{k: v for k, v in guardado.items() if k in CLAVES}}
+    nombre = guardado.get("fuente_recurso")
+    existe = isinstance(nombre, str) and recursos.ruta_de("fuentes", nombre) is not None
+    return {
+        **base,
+        **{k: v for k, v in guardado.items() if k in CLAVES},
+        "fuente_recurso": nombre if existe else None,
+    }
 
 
 def guardar_estilo_predeterminado(estilo: dict) -> dict:
     limpio = {k: estilo[k] for k in CLAVES if k in estilo}
+    nombre = estilo.get("fuente_recurso")
+    if isinstance(nombre, str) and recursos.ruta_de("fuentes", nombre) is not None:
+        limpio["fuente_recurso"] = nombre
     with _LOCK:
         datos = _leer()
         datos["estilo_sub"] = limpio
@@ -56,8 +69,15 @@ def borrar_estilo_predeterminado() -> dict:
 
 def estilo_para_clips_nuevos(estilo_sub: dict | None) -> dict:
     """Estilo completo de un clip nuevo: fábrica < tu predeterminado < lo que pidas en esa llamada.
-    Se guarda completo en el .json del clip, así un cambio posterior del predeterminado no lo altera."""
-    return {**estilo_predeterminado(), **(estilo_sub or {})}
+    Se guarda completo en el .json del clip, así un cambio posterior del predeterminado no lo altera.
+    Si tu predeterminado usa una fuente de la biblioteca, el clip guarda su ruta como "archivo_fuente",
+    salvo que en esa llamada pidas otra fuente (por nombre o por archivo): entonces gana lo que pidas."""
+    pedido = dict(estilo_sub or {})
+    predeterminado = estilo_predeterminado()
+    nombre = predeterminado.pop("fuente_recurso")
+    if nombre and "archivo_fuente" not in pedido and "fuente" not in pedido:
+        predeterminado["archivo_fuente"] = recursos.ruta_de("fuentes", nombre)
+    return {**predeterminado, **pedido}
 
 # --- Marca de agua predeterminada (opcional: por defecto no hay ninguna) ---
 

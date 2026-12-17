@@ -12,7 +12,8 @@ COLOR = r"^#[0-9a-fA-F]{6}$"
 
 class EstiloEntrada(BaseModel):
     """Se valida todo: un color o un número raros no deben llegar nunca al archivo de subtítulos."""
-    fuente: str = Field(min_length=1, max_length=80)
+    fuente: str = Field(min_length=1, max_length=80, pattern=r"^[^,{}\\\r\n]+$")  # sin caracteres que rompan el .ass
+    fuente_recurso: str | None = Field(None, max_length=120)  # nombre de una fuente de tu biblioteca (o None)
     tamano: float = Field(ge=20, le=160)
     color_texto: str = Field(pattern=COLOR)
     color_resaltado: str = Field(pattern=COLOR)
@@ -32,8 +33,9 @@ def leer_estilo():
 
 @router.put("/api/ajustes/estilo-sub")
 def guardar_estilo(datos: EstiloEntrada):
+    if datos.fuente_recurso and recursos.ruta_de("fuentes", datos.fuente_recurso) is None:
+        raise HTTPException(422, "Esa fuente no está en tu biblioteca")
     return guardar_estilo_predeterminado(datos.model_dump())
-
 
 @router.delete("/api/ajustes/estilo-sub")
 def restaurar_estilo():

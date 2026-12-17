@@ -230,7 +230,8 @@ def _resolucion_salida(ruta_video, formato):
 
 
 def _preparar_fuentes(estilo_sub, titulo):
-    """Copia las fuentes propias a la carpeta 'fuentes' y devuelve esa carpeta (o None)."""
+    """Copia las fuentes propias a la carpeta 'fuentes' y devuelve esa carpeta (o None).
+    Si un archivo de fuente ya no existe, se avisa y se sigue: el texto usará otra fuente."""
     archivos = [a for a in ((estilo_sub or {}).get("archivo_fuente"),
                             (titulo or {}).get("archivo_fuente")) if a]
     if not archivos:
@@ -238,8 +239,14 @@ def _preparar_fuentes(estilo_sub, titulo):
     os.makedirs("fuentes", exist_ok=True)
     for archivo in archivos:
         destino = os.path.join("fuentes", os.path.basename(archivo))
-        if os.path.abspath(archivo) != os.path.abspath(destino) and not os.path.exists(destino):
-            shutil.copy2(archivo, destino)
+        if os.path.abspath(archivo) == os.path.abspath(destino):
+            continue
+        if os.path.isfile(archivo):
+            # Se copia si no estaba o si cambió (por ejemplo, borraste una fuente y subiste otra con el mismo nombre)
+            if not os.path.exists(destino) or os.path.getsize(destino) != os.path.getsize(archivo):
+                shutil.copy2(archivo, destino)
+        elif not os.path.exists(destino):
+            print(f"[Cortador] No encuentro la fuente '{archivo}': el texto usará otra fuente.")
     return "fuentes"
 
 

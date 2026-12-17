@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { KeyboardEvent, PointerEvent, RefObject, WheelEvent } from 'react'
-import { urlRecurso } from '../api'
+import { cargarFuenteRecurso, familiaCss, urlRecurso } from '../api'
 import { luzEn, zoomEn } from '../efectos'
 import { clamp, redondear1 } from '../lib/num'
 import type { Efecto, EstiloSub, Luz, MarcaAgua, Palabra, RecorteManual, TituloVideo } from '../types'
@@ -48,6 +48,7 @@ interface Props {
   videoSrc: string | null
   onVideoListo: (duracion: number) => void
   subtitulos?: SubtitulosVista | null
+  fuenteSub?: { fuente: string; recurso?: string | null } // fuente de los subtítulos: el título la usa si no tiene la suya
   marca?: MarcaVista | null
   encuadre?: EncuadreVista | null
   efectos?: EfectosVista | null
@@ -88,6 +89,7 @@ export default function PreviewStage({
   videoSrc,
   onVideoListo,
   subtitulos,
+  fuenteSub,
   marca,
   encuadre,
   efectos,
@@ -98,6 +100,13 @@ export default function PreviewStage({
   const [arrastrando, setArrastrando] = useState(false)
   const [guiaCentro, setGuiaCentro] = useState(false)
   const [aspecto, setAspecto] = useState<number | null>(null) // ancho / alto del video original
+
+  // Las fuentes propias se cargan en el navegador para que la vista previa las dibuje (aproximado)
+  const recursoTitulo = titulo.fuente_recurso ?? null
+  const recursoSub = fuenteSub?.recurso ?? null
+  useEffect(() => {
+    for (const nombre of [recursoTitulo, recursoSub]) if (nombre) void cargarFuenteRecurso(nombre)
+  }, [recursoTitulo, recursoSub])
 
   const aPorcentaje = (clientX: number, clientY: number) => {
     const r = escenaRef.current!.getBoundingClientRect()
@@ -342,6 +351,8 @@ export default function PreviewStage({
           top: `${titulo.y}%`,
           transform: 'translate(-50%, -50%)',
           fontSize: `${(titulo.tamano / ANCHO_REF) * 100}cqw`,
+          fontFamily:
+            familiaCss(titulo.fuente, titulo.fuente_recurso) ?? familiaCss(fuenteSub?.fuente, fuenteSub?.recurso),
           color: '#fff',
           WebkitTextStroke: `${trazo} #000`,
           paintOrder: 'stroke fill',
@@ -558,7 +569,7 @@ function SubtitulosPreview({
       className="absolute inset-x-[6%] cursor-grab touch-none select-none whitespace-nowrap text-center leading-tight data-[arrastrando=true]:cursor-grabbing"
       style={{
         bottom: `${estilo.posicion}%`,
-        fontFamily: estilo.fuente,
+        fontFamily: familiaCss(estilo.fuente, estilo.fuente_recurso),
         fontSize: cqw(estilo.tamano),
         fontWeight: estilo.negrita ? 700 : 400,
         color: estilo.color_texto,

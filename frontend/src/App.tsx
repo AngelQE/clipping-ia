@@ -877,6 +877,7 @@ export default function App() {
                   videoRef={videoRef}
                   videoSrc={videoSrc}
                   onVideoListo={alVideoListo}
+                  fuenteSub={{ fuente: sel.estiloSub.fuente, recurso: sel.estiloSub.fuente_recurso }}
                   subtitulos={
                     pestana === 'subtitulos' && sel.subtitulos !== false
                       ? {
@@ -994,6 +995,7 @@ export default function App() {
                   onChange={actualizarTitulo}
                   zonasSeguras={zonasSeguras}
                   onZonasSeguras={setZonasSeguras}
+                  servidor={modo === 'real'}
                 />
               )}
 

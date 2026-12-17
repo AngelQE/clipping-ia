@@ -14,6 +14,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
+from core import recursos
 from core.cortador import Cancelado, regenerar_clip
 from core.subtitulos import ESTILO_DEFECTO
 from procesos import router as router_procesos
@@ -85,6 +86,39 @@ def _num(valor, defecto):
     return defecto if valor is None else valor
 
 
+def _nombre_recurso(ruta) -> str | None:
+    """Solo el nombre del archivo de una fuente guardada en el clip (o None si no tiene)."""
+    return os.path.basename(str(ruta)) if ruta else None
+
+
+def _nombre_fuente_valido(nombre) -> str | None:
+    """Nombre de una fuente instalada, sin espacios de más. None = vacío.
+    Se rechazan los caracteres que romperían el archivo de subtítulos (.ass)."""
+    if nombre is None:
+        return None
+    if not isinstance(nombre, str) or any(c in nombre for c in ',{}\\\r\n'):
+        raise HTTPException(status_code=422, detail="Nombre de fuente no válido")
+    return nombre.strip() or None
+
+
+def _resolver_fuente(nombre, ruta_guardada) -> str | None:
+    """Ruta de la fuente propia que se guardará en el clip.
+    nombre: archivo de recursos/fuentes que eligió la interfaz (None o "" = sin fuente propia).
+    ruta_guardada: la ruta que el clip ya tenía guardada, o None.
+    La interfaz nunca manda una ruta: el servidor la arma desde un nombre de tu biblioteca.
+    Si el nombre no está en la biblioteca y tampoco es la fuente que el clip ya tenía, da error 422."""
+    if nombre is None or nombre == "":
+        return None
+    if not isinstance(nombre, str):
+        raise HTTPException(status_code=422, detail="Nombre de fuente no válido")
+    if ruta_guardada and os.path.basename(str(ruta_guardada)) == nombre:
+        return ruta_guardada  # no cambió: se respeta aunque venga de fuera de la biblioteca
+    ruta = recursos.ruta_de("fuentes", nombre)
+    if ruta is None:
+        raise HTTPException(status_code=422, detail="Esa fuente no está en tu biblioteca")
+    return ruta
+
+
 @lru_cache(maxsize=32)
 def _fps(ruta_video: str) -> float | None:
     """Cuadros por segundo reales del video, con ffprobe."""
@@ -118,7 +152,11 @@ def _a_clip(clip_id: str, d: dict) -> dict:
         "ventana": ventana,
         "puntaje": d.get("puntaje") or 0,
         "razon": d.get("razon", ""),
-        "estiloSub": {**ESTILO_DEFECTO, **(d.get("estilo_sub") or {})},
+        "estiloSub": {
+            **ESTILO_DEFECTO,
+            **(d.get("estilo_sub") or {}),
+            "fuente_recurso": _nombre_recurso((d.get("estilo_sub") or {}).get("archivo_fuente")),
+        },
         "fps": _fps(d["video"]) if d.get("video") else None,
         "videoUrl": f"/media/fuente/{quote(clip_id)}",
         "formato": d.get("formato", "borroso"),
@@ -128,6 +166,8 @@ def _a_clip(clip_id: str, d: dict) -> dict:
             "x": _num(t.get("x"), 50),
             "y": _num(t.get("y"), 16),
             "tamano": _num(t.get("tamano"), 64),
+            "fuente": t.get("fuente") or None,
+            "fuente_recurso": _nombre_recurso(t.get("archivo_fuente")),
         },
         "marcaAgua": {
             "visible": bool(m),
@@ -157,6 +197,8 @@ class TituloEntrada(BaseModel):
     x: float = 50.0
     y: float = 16.0
     tamano: float = 64.0
+    fuente: str | None = Field(None, max_length=80)  # nombre de una fuente instalada; None = la de los subtítulos
+    fuente_recurso: str | None = Field(None, max_length=120)  # nombre de un archivo de tu biblioteca de fuentes
 
 
 class MarcaEntrada(BaseModel):
@@ -289,11 +331,32 @@ def guardar_clip(clip_id: str, datos: GuardarEntrada):
     if datos.fin - datos.inicio < 1:
         raise HTTPException(status_code=422, detail="El clip debe durar al menos 1 segundo")
 
-    t = datos.tituloVideo
-    titulo = {"texto": t.texto, "x": t.x, "y": t.y, "tamano": t.tamano} if t.visible and t.texto.strip() else False
+    try:
+        actual = _leer(ruta)  # para saber qué fuentes propias tenía ya el clip
+    except (OSError, json.JSONDecodeError):
+        actual = {}
 
-    # Solo se aceptan opciones de estilo conocidas; la ruta de una fuente no se acepta desde la interfaz
-    estilo = {k: v for k, v in (datos.estiloSub or {}).items() if k in ESTILO_DEFECTO and k != "archivo_fuente"}
+    t = datos.tituloVideo
+    if t.visible and t.texto.strip():
+        titulo = {"texto": t.texto, "x": t.x, "y": t.y, "tamano": t.tamano}
+        fuente_titulo = _nombre_fuente_valido(t.fuente)
+        if fuente_titulo:
+            titulo["fuente"] = fuente_titulo
+        archivo_titulo = _resolver_fuente(t.fuente_recurso, (actual.get("titulo_video") or {}).get("archivo_fuente"))
+        if archivo_titulo:
+            titulo["archivo_fuente"] = archivo_titulo
+    else:
+        titulo = False
+
+    # Solo se aceptan opciones de estilo conocidas. La ruta de una fuente NUNCA llega desde la interfaz:
+    # la arma el servidor a partir del nombre de un archivo de tu biblioteca (fuente_recurso)
+    entrada = datos.estiloSub or {}
+    estilo = {k: v for k, v in entrada.items() if k in ESTILO_DEFECTO and k != "archivo_fuente"}
+    if "fuente" in estilo:
+        estilo["fuente"] = _nombre_fuente_valido(estilo["fuente"]) or ESTILO_DEFECTO["fuente"]
+    if "fuente_recurso" in entrada:  # si no llega, la fuente del clip no se toca
+        guardada = (actual.get("estilo_sub") or {}).get("archivo_fuente")
+        estilo["archivo_fuente"] = _resolver_fuente(entrada["fuente_recurso"], guardada)
     correcciones = {int(k): v for k, v in datos.correcciones.items() if k.isdigit() and v.strip()}
     extra = {}
     m = datos.marcaAgua

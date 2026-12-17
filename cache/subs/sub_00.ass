@@ -7,9 +7,157 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Default,Arial,56,&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,5,0,2,64,64,518,1
-Style: Titulo,Arial,64,&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,6,0,8,64,64,307,1
+Style: Default,Goldman,56,&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,5,0,2,64,64,518,1
+Style: Titulo,Goldman,64,&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,6,0,8,64,64,307,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
-Dialogue: 1,0:00:00.00,0:03:03.00,Titulo,,0,0,0,,{\an5\pos(540,458)\fad(250,0)}El SUJETO LO HACE DE\NNUEVO
+Dialogue: 0,0:00:00.00,0:00:00.24,Default,,0,0,0,,{\c&H00FFFF&}SOY{\c&HFFFFFF&} SUPERMAN HOLA
+Dialogue: 0,0:00:00.24,0:00:01.00,Default,,0,0,0,,SOY {\c&H00FFFF&}SUPERMAN{\c&HFFFFFF&} HOLA
+Dialogue: 0,0:00:01.00,0:00:01.60,Default,,0,0,0,,SOY SUPERMAN {\c&H00FFFF&}HOLA{\c&HFFFFFF&}
+Dialogue: 0,0:00:01.60,0:00:01.98,Default,,0,0,0,,{\c&H00FFFF&}CHOP{\c&HFFFFFF&} ¿QUIERES JUGAR
+Dialogue: 0,0:00:01.98,0:00:02.44,Default,,0,0,0,,CHOP {\c&H00FFFF&}¿QUIERES{\c&HFFFFFF&} JUGAR
+Dialogue: 0,0:00:02.44,0:00:02.66,Default,,0,0,0,,CHOP ¿QUIERES {\c&H00FFFF&}JUGAR{\c&HFFFFFF&}
+Dialogue: 0,0:00:02.66,0:00:02.76,Default,,0,0,0,,{\c&H00FFFF&}A{\c&HFFFFFF&} LA PELOTA?
+Dialogue: 0,0:00:02.76,0:00:02.84,Default,,0,0,0,,A {\c&H00FFFF&}LA{\c&HFFFFFF&} PELOTA?
+Dialogue: 0,0:00:02.82,0:00:03.28,Default,,0,0,0,,A LA {\c&H00FFFF&}PELOTA?{\c&HFFFFFF&}
+Dialogue: 0,0:00:03.28,0:00:03.66,Default,,0,0,0,,{\c&H00FFFF&}¿QUIERES{\c&HFFFFFF&} JUGAR A
+Dialogue: 0,0:00:03.66,0:00:03.78,Default,,0,0,0,,¿QUIERES {\c&H00FFFF&}JUGAR{\c&HFFFFFF&} A
+Dialogue: 0,0:00:03.78,0:00:03.90,Default,,0,0,0,,¿QUIERES JUGAR {\c&H00FFFF&}A{\c&HFFFFFF&}
+Dialogue: 0,0:00:03.90,0:00:03.98,Default,,0,0,0,,{\c&H00FFFF&}LA{\c&HFFFFFF&} PELOTA?
+Dialogue: 0,0:00:03.98,0:00:04.42,Default,,0,0,0,,LA {\c&H00FFFF&}PELOTA?{\c&HFFFFFF&}
+Dialogue: 0,0:00:04.42,0:00:04.56,Default,,0,0,0,,{\c&H00FFFF&}MUY{\c&HFFFFFF&} BIEN PERO
+Dialogue: 0,0:00:04.56,0:00:04.80,Default,,0,0,0,,MUY {\c&H00FFFF&}BIEN{\c&HFFFFFF&} PERO
+Dialogue: 0,0:00:04.80,0:00:04.98,Default,,0,0,0,,MUY BIEN {\c&H00FFFF&}PERO{\c&HFFFFFF&}
+Dialogue: 0,0:00:04.98,0:00:05.22,Default,,0,0,0,,{\c&H00FFFF&}AHORA{\c&HFFFFFF&} NO ESTÁ
+Dialogue: 0,0:00:05.22,0:00:05.52,Default,,0,0,0,,AHORA {\c&H00FFFF&}NO{\c&HFFFFFF&} ESTÁ
+Dialogue: 0,0:00:05.52,0:00:05.74,Default,,0,0,0,,AHORA NO {\c&H00FFFF&}ESTÁ{\c&HFFFFFF&}
+Dialogue: 0,0:00:05.74,0:00:06.12,Default,,0,0,0,,{\c&H00FFFF&}EL{\c&HFFFFFF&} SEÑOR NICK
+Dialogue: 0,0:00:06.12,0:00:06.44,Default,,0,0,0,,EL {\c&H00FFFF&}SEÑOR{\c&HFFFFFF&} NICK
+Dialogue: 0,0:00:06.44,0:00:06.68,Default,,0,0,0,,EL SEÑOR {\c&H00FFFF&}NICK{\c&HFFFFFF&}
+Dialogue: 0,0:00:06.68,0:00:06.94,Default,,0,0,0,,{\c&H00FFFF&}EL{\c&HFFFFFF&} SEÑOR CHOCOLATITO
+Dialogue: 0,0:00:06.94,0:00:07.24,Default,,0,0,0,,EL {\c&H00FFFF&}SEÑOR{\c&HFFFFFF&} CHOCOLATITO
+Dialogue: 0,0:00:07.24,0:00:07.82,Default,,0,0,0,,EL SEÑOR {\c&H00FFFF&}CHOCOLATITO{\c&HFFFFFF&}
+Dialogue: 0,0:00:07.82,0:00:08.06,Default,,0,0,0,,{\c&H00FFFF&}SINO{\c&HFFFFFF&} QUE SOY
+Dialogue: 0,0:00:08.06,0:00:08.16,Default,,0,0,0,,SINO {\c&H00FFFF&}QUE{\c&HFFFFFF&} SOY
+Dialogue: 0,0:00:08.16,0:00:08.34,Default,,0,0,0,,SINO QUE {\c&H00FFFF&}SOY{\c&HFFFFFF&}
+Dialogue: 0,0:00:08.34,0:00:08.54,Default,,0,0,0,,{\c&H00FFFF&}YO{\c&HFFFFFF&} TU AMO
+Dialogue: 0,0:00:08.54,0:00:08.72,Default,,0,0,0,,YO {\c&H00FFFF&}TU{\c&HFFFFFF&} AMO
+Dialogue: 0,0:00:08.72,0:00:08.96,Default,,0,0,0,,YO TU {\c&H00FFFF&}AMO{\c&HFFFFFF&}
+Dialogue: 0,0:00:08.96,0:00:09.12,Default,,0,0,0,,{\c&H00FFFF&}Y{\c&HFFFFFF&} SEÑOR SUPERMAN
+Dialogue: 0,0:00:09.12,0:00:09.32,Default,,0,0,0,,Y {\c&H00FFFF&}SEÑOR{\c&HFFFFFF&} SUPERMAN
+Dialogue: 0,0:00:09.32,0:00:10.02,Default,,0,0,0,,Y SEÑOR {\c&H00FFFF&}SUPERMAN{\c&HFFFFFF&}
+Dialogue: 0,0:00:10.02,0:00:10.38,Default,,0,0,0,,{\c&H00FFFF&}Y{\c&HFFFFFF&} NO TE
+Dialogue: 0,0:00:10.38,0:00:10.48,Default,,0,0,0,,Y {\c&H00FFFF&}NO{\c&HFFFFFF&} TE
+Dialogue: 0,0:00:10.48,0:00:10.64,Default,,0,0,0,,Y NO {\c&H00FFFF&}TE{\c&HFFFFFF&}
+Dialogue: 0,0:00:10.64,0:00:11.08,Default,,0,0,0,,{\c&H00FFFF&}¡NO!{\c&HFFFFFF&}
+Dialogue: 0,0:00:11.68,0:00:11.90,Default,,0,0,0,,{\c&H00FFFF&}¡TE{\c&HFFFFFF&} TENGO!
+Dialogue: 0,0:00:11.90,0:00:12.40,Default,,0,0,0,,¡TE {\c&H00FFFF&}TENGO!{\c&HFFFFFF&}
+Dialogue: 0,0:00:12.46,0:00:12.93,Default,,0,0,0,,{\c&H00FFFF&}¡Y{\c&HFFFFFF&} TE SALVO!
+Dialogue: 0,0:00:12.93,0:00:13.29,Default,,0,0,0,,¡Y {\c&H00FFFF&}TE{\c&HFFFFFF&} SALVO!
+Dialogue: 0,0:00:13.29,0:00:13.99,Default,,0,0,0,,¡Y TE {\c&H00FFFF&}SALVO!{\c&HFFFFFF&}
+Dialogue: 0,0:00:15.60,0:00:16.04,Default,,0,0,0,,{\c&H00FFFF&}¿QUÉ{\c&HFFFFFF&} DIJISTE?
+Dialogue: 0,0:00:16.04,0:00:16.52,Default,,0,0,0,,¿QUÉ {\c&H00FFFF&}DIJISTE?{\c&HFFFFFF&}
+Dialogue: 0,0:00:16.52,0:00:16.72,Default,,0,0,0,,{\c&H00FFFF&}¿10{\c&HFFFFFF&} AÑOS DESPUÉS
+Dialogue: 0,0:00:16.72,0:00:17.02,Default,,0,0,0,,¿10 {\c&H00FFFF&}AÑOS{\c&HFFFFFF&} DESPUÉS
+Dialogue: 0,0:00:17.02,0:00:17.30,Default,,0,0,0,,¿10 AÑOS {\c&H00FFFF&}DESPUÉS{\c&HFFFFFF&}
+Dialogue: 0,0:00:17.30,0:00:17.52,Default,,0,0,0,,{\c&H00FFFF&}IBA{\c&HFFFFFF&} A MORIR
+Dialogue: 0,0:00:17.52,0:00:17.60,Default,,0,0,0,,IBA {\c&H00FFFF&}A{\c&HFFFFFF&} MORIR
+Dialogue: 0,0:00:17.60,0:00:17.80,Default,,0,0,0,,IBA A {\c&H00FFFF&}MORIR{\c&HFFFFFF&}
+Dialogue: 0,0:00:17.80,0:00:18.10,Default,,0,0,0,,{\c&H00FFFF&}CHOP?{\c&HFFFFFF&}
+Dialogue: 0,0:00:18.10,0:00:18.54,Default,,0,0,0,,{\c&H00FFFF&}¡CLARO{\c&HFFFFFF&} QUE
+Dialogue: 0,0:00:18.54,0:00:18.98,Default,,0,0,0,,¡CLARO {\c&H00FFFF&}QUE{\c&HFFFFFF&}
+Dialogue: 0,0:00:18.98,0:00:19.70,Default,,0,0,0,,{\c&H00FFFF&}SUPERMAN{\c&HFFFFFF&} ¿POR QUÉ
+Dialogue: 0,0:00:19.70,0:00:19.80,Default,,0,0,0,,SUPERMAN {\c&H00FFFF&}¿POR{\c&HFFFFFF&} QUÉ
+Dialogue: 0,0:00:19.80,0:00:19.94,Default,,0,0,0,,SUPERMAN ¿POR {\c&H00FFFF&}QUÉ{\c&HFFFFFF&}
+Dialogue: 0,0:00:19.94,0:00:20.06,Default,,0,0,0,,{\c&H00FFFF&}ME{\c&HFFFFFF&} ESTÁS ESTRANGULANDO
+Dialogue: 0,0:00:20.06,0:00:20.22,Default,,0,0,0,,ME {\c&H00FFFF&}ESTÁS{\c&HFFFFFF&} ESTRANGULANDO
+Dialogue: 0,0:00:20.22,0:00:20.78,Default,,0,0,0,,ME ESTÁS {\c&H00FFFF&}ESTRANGULANDO{\c&HFFFFFF&}
+Dialogue: 0,0:00:20.78,0:00:20.88,Default,,0,0,0,,{\c&H00FFFF&}AL{\c&HFFFFFF&} PERRITO?
+Dialogue: 0,0:00:20.88,0:00:21.32,Default,,0,0,0,,AL {\c&H00FFFF&}PERRITO?{\c&HFFFFFF&}
+Dialogue: 0,0:00:21.32,0:00:21.50,Default,,0,0,0,,{\c&H00FFFF&}¿POR{\c&HFFFFFF&} QUÉ ME
+Dialogue: 0,0:00:21.50,0:00:21.72,Default,,0,0,0,,¿POR {\c&H00FFFF&}QUÉ{\c&HFFFFFF&} ME
+Dialogue: 0,0:00:21.72,0:00:21.84,Default,,0,0,0,,¿POR QUÉ {\c&H00FFFF&}ME{\c&HFFFFFF&}
+Dialogue: 0,0:00:21.84,0:00:22.06,Default,,0,0,0,,{\c&H00FFFF&}ESTÁS{\c&HFFFFFF&} ESTRANGULANDO AL
+Dialogue: 0,0:00:22.06,0:00:22.72,Default,,0,0,0,,ESTÁS {\c&H00FFFF&}ESTRANGULANDO{\c&HFFFFFF&} AL
+Dialogue: 0,0:00:22.72,0:00:23.04,Default,,0,0,0,,ESTÁS ESTRANGULANDO {\c&H00FFFF&}AL{\c&HFFFFFF&}
+Dialogue: 0,0:00:23.04,0:00:23.70,Default,,0,0,0,,{\c&H00FFFF&}PERRITO?{\c&HFFFFFF&}
+Dialogue: 0,0:00:23.70,0:00:23.84,Default,,0,0,0,,{\c&H00FFFF&}Y{\c&HFFFFFF&} CHOP ¿POR
+Dialogue: 0,0:00:23.84,0:00:24.10,Default,,0,0,0,,Y {\c&H00FFFF&}CHOP{\c&HFFFFFF&} ¿POR
+Dialogue: 0,0:00:24.10,0:00:24.24,Default,,0,0,0,,Y CHOP {\c&H00FFFF&}¿POR{\c&HFFFFFF&}
+Dialogue: 0,0:00:24.24,0:00:24.38,Default,,0,0,0,,{\c&H00FFFF&}QUÉ{\c&HFFFFFF&} TE PUSISTE
+Dialogue: 0,0:00:24.38,0:00:24.48,Default,,0,0,0,,QUÉ {\c&H00FFFF&}TE{\c&HFFFFFF&} PUSISTE
+Dialogue: 0,0:00:24.48,0:00:24.78,Default,,0,0,0,,QUÉ TE {\c&H00FFFF&}PUSISTE{\c&HFFFFFF&}
+Dialogue: 0,0:00:24.78,0:00:25.20,Default,,0,0,0,,{\c&H00FFFF&}ASÍ?{\c&HFFFFFF&}
+Dialogue: 0,0:00:25.26,0:00:25.40,Default,,0,0,0,,{\c&H00FFFF&}DIOS{\c&HFFFFFF&} MÍO Y
+Dialogue: 0,0:00:25.40,0:00:25.56,Default,,0,0,0,,DIOS {\c&H00FFFF&}MÍO{\c&HFFFFFF&} Y
+Dialogue: 0,0:00:25.56,0:00:25.70,Default,,0,0,0,,DIOS MÍO {\c&H00FFFF&}Y{\c&HFFFFFF&}
+Dialogue: 0,0:00:25.70,0:00:26.00,Default,,0,0,0,,{\c&H00FFFF&}PARECES{\c&HFFFFFF&} UN GUAJOLOTE
+Dialogue: 0,0:00:26.00,0:00:26.18,Default,,0,0,0,,PARECES {\c&H00FFFF&}UN{\c&HFFFFFF&} GUAJOLOTE
+Dialogue: 0,0:00:26.18,0:00:26.84,Default,,0,0,0,,PARECES UN {\c&H00FFFF&}GUAJOLOTE{\c&HFFFFFF&}
+Dialogue: 0,0:00:26.84,0:00:27.02,Default,,0,0,0,,{\c&H00FFFF&}UN{\c&HFFFFFF&} NAHUAL ¿PARECES
+Dialogue: 0,0:00:27.02,0:00:27.56,Default,,0,0,0,,UN {\c&H00FFFF&}NAHUAL{\c&HFFFFFF&} ¿PARECES
+Dialogue: 0,0:00:27.56,0:00:27.96,Default,,0,0,0,,UN NAHUAL {\c&H00FFFF&}¿PARECES{\c&HFFFFFF&}
+Dialogue: 0,0:00:27.96,0:00:28.40,Default,,0,0,0,,{\c&H00FFFF&}PATITA{\c&HFFFFFF&} DE POLLO?
+Dialogue: 0,0:00:28.40,0:00:28.50,Default,,0,0,0,,PATITA {\c&H00FFFF&}DE{\c&HFFFFFF&} POLLO?
+Dialogue: 0,0:00:28.50,0:00:29.06,Default,,0,0,0,,PATITA DE {\c&H00FFFF&}POLLO?{\c&HFFFFFF&}
+Dialogue: 0,0:00:29.34,0:00:29.86,Default,,0,0,0,,{\c&H00FFFF&}BUENO{\c&HFFFFFF&} VAMOS A
+Dialogue: 0,0:00:29.86,0:00:30.14,Default,,0,0,0,,BUENO {\c&H00FFFF&}VAMOS{\c&HFFFFFF&} A
+Dialogue: 0,0:00:30.14,0:00:30.30,Default,,0,0,0,,BUENO VAMOS {\c&H00FFFF&}A{\c&HFFFFFF&}
+Dialogue: 0,0:00:30.30,0:00:30.56,Default,,0,0,0,,{\c&H00FFFF&}SOLTAR{\c&HFFFFFF&} AL PERRITO
+Dialogue: 0,0:00:30.56,0:00:30.68,Default,,0,0,0,,SOLTAR {\c&H00FFFF&}AL{\c&HFFFFFF&} PERRITO
+Dialogue: 0,0:00:30.68,0:00:30.98,Default,,0,0,0,,SOLTAR AL {\c&H00FFFF&}PERRITO{\c&HFFFFFF&}
+Dialogue: 0,0:00:30.98,0:00:31.42,Default,,0,0,0,,{\c&H00FFFF&}PERRITO{\c&HFFFFFF&} TE VOY
+Dialogue: 0,0:00:31.42,0:00:31.50,Default,,0,0,0,,PERRITO {\c&H00FFFF&}TE{\c&HFFFFFF&} VOY
+Dialogue: 0,0:00:31.46,0:00:31.56,Default,,0,0,0,,PERRITO TE {\c&H00FFFF&}VOY{\c&HFFFFFF&}
+Dialogue: 0,0:00:31.56,0:00:31.64,Default,,0,0,0,,{\c&H00FFFF&}A{\c&HFFFFFF&} SOLTAR DE
+Dialogue: 0,0:00:31.64,0:00:31.90,Default,,0,0,0,,A {\c&H00FFFF&}SOLTAR{\c&HFFFFFF&} DE
+Dialogue: 0,0:00:31.90,0:00:32.02,Default,,0,0,0,,A SOLTAR {\c&H00FFFF&}DE{\c&HFFFFFF&}
+Dialogue: 0,0:00:32.02,0:00:32.20,Default,,0,0,0,,{\c&H00FFFF&}MANERA{\c&HFFFFFF&} SUAVE
+Dialogue: 0,0:00:32.20,0:00:32.96,Default,,0,0,0,,MANERA {\c&H00FFFF&}SUAVE{\c&HFFFFFF&}
+Dialogue: 0,0:00:33.74,0:00:34.24,Default,,0,0,0,,{\c&H00FFFF&}¡¿QUÉ?!{\c&HFFFFFF&}
+Dialogue: 0,0:00:34.24,0:00:34.62,Default,,0,0,0,,{\c&H00FFFF&}¿QUÉ{\c&HFFFFFF&} TE PASA?
+Dialogue: 0,0:00:34.62,0:00:34.92,Default,,0,0,0,,¿QUÉ {\c&H00FFFF&}TE{\c&HFFFFFF&} PASA?
+Dialogue: 0,0:00:34.92,0:00:35.88,Default,,0,0,0,,¿QUÉ TE {\c&H00FFFF&}PASA?{\c&HFFFFFF&}
+Dialogue: 0,0:00:36.02,0:00:36.48,Default,,0,0,0,,{\c&H00FFFF&}WHAT{\c&HFFFFFF&} THE FUCK
+Dialogue: 0,0:00:36.48,0:00:36.68,Default,,0,0,0,,WHAT {\c&H00FFFF&}THE{\c&HFFFFFF&} FUCK
+Dialogue: 0,0:00:36.68,0:00:37.08,Default,,0,0,0,,WHAT THE {\c&H00FFFF&}FUCK{\c&HFFFFFF&}
+Dialogue: 0,0:00:37.08,0:00:37.46,Default,,0,0,0,,{\c&H00FFFF&}PERRITO{\c&HFFFFFF&} A VER
+Dialogue: 0,0:00:37.46,0:00:37.90,Default,,0,0,0,,PERRITO {\c&H00FFFF&}A{\c&HFFFFFF&} VER
+Dialogue: 0,0:00:37.90,0:00:39.36,Default,,0,0,0,,PERRITO A {\c&H00FFFF&}VER{\c&HFFFFFF&}
+Dialogue: 0,0:00:39.36,0:00:39.68,Default,,0,0,0,,{\c&H00FFFF&}PERRITO{\c&HFFFFFF&} TE VOY
+Dialogue: 0,0:00:39.68,0:00:39.78,Default,,0,0,0,,PERRITO {\c&H00FFFF&}TE{\c&HFFFFFF&} VOY
+Dialogue: 0,0:00:39.78,0:00:39.86,Default,,0,0,0,,PERRITO TE {\c&H00FFFF&}VOY{\c&HFFFFFF&}
+Dialogue: 0,0:00:39.84,0:00:39.92,Default,,0,0,0,,{\c&H00FFFF&}A{\c&HFFFFFF&} IR A
+Dialogue: 0,0:00:39.92,0:00:40.00,Default,,0,0,0,,A {\c&H00FFFF&}IR{\c&HFFFFFF&} A
+Dialogue: 0,0:00:40.00,0:00:40.08,Default,,0,0,0,,A IR {\c&H00FFFF&}A{\c&HFFFFFF&}
+Dialogue: 0,0:00:40.04,0:00:40.40,Default,,0,0,0,,{\c&H00FFFF&}RESCATAR{\c&HFFFFFF&} TE ¡PERRO!
+Dialogue: 0,0:00:40.40,0:00:40.96,Default,,0,0,0,,RESCATAR {\c&H00FFFF&}TE{\c&HFFFFFF&} ¡PERRO!
+Dialogue: 0,0:00:40.96,0:00:41.88,Default,,0,0,0,,RESCATAR TE {\c&H00FFFF&}¡PERRO!{\c&HFFFFFF&}
+Dialogue: 0,0:00:45.26,0:00:45.62,Default,,0,0,0,,{\c&H00FFFF&}JURO{\c&HFFFFFF&} QUE YO
+Dialogue: 0,0:00:45.62,0:00:45.76,Default,,0,0,0,,JURO {\c&H00FFFF&}QUE{\c&HFFFFFF&} YO
+Dialogue: 0,0:00:45.76,0:00:45.88,Default,,0,0,0,,JURO QUE {\c&H00FFFF&}YO{\c&HFFFFFF&}
+Dialogue: 0,0:00:45.88,0:00:46.12,Default,,0,0,0,,{\c&H00FFFF&}SOY{\c&HFFFFFF&} UN SUPERHÉROE
+Dialogue: 0,0:00:46.12,0:00:46.32,Default,,0,0,0,,SOY {\c&H00FFFF&}UN{\c&HFFFFFF&} SUPERHÉROE
+Dialogue: 0,0:00:46.32,0:00:47.30,Default,,0,0,0,,SOY UN {\c&H00FFFF&}SUPERHÉROE{\c&HFFFFFF&}
+Dialogue: 0,0:00:47.30,0:00:47.50,Default,,0,0,0,,{\c&H00FFFF&}NO{\c&HFFFFFF&} SOY UN
+Dialogue: 0,0:00:47.50,0:00:47.74,Default,,0,0,0,,NO {\c&H00FFFF&}SOY{\c&HFFFFFF&} UN
+Dialogue: 0,0:00:47.74,0:00:47.94,Default,,0,0,0,,NO SOY {\c&H00FFFF&}UN{\c&HFFFFFF&}
+Dialogue: 0,0:00:47.94,0:00:48.40,Default,,0,0,0,,{\c&H00FFFF&}VILLANO{\c&HFFFFFF&} ¡CHOP!
+Dialogue: 0,0:00:48.40,0:00:49.02,Default,,0,0,0,,VILLANO {\c&H00FFFF&}¡CHOP!{\c&HFFFFFF&}
+Dialogue: 0,0:00:49.02,0:00:49.12,Default,,0,0,0,,{\c&H00FFFF&}¡TE{\c&HFFFFFF&} TENÍAS QUE
+Dialogue: 0,0:00:49.12,0:00:49.66,Default,,0,0,0,,¡TE {\c&H00FFFF&}TENÍAS{\c&HFFFFFF&} QUE
+Dialogue: 0,0:00:49.66,0:00:49.84,Default,,0,0,0,,¡TE TENÍAS {\c&H00FFFF&}QUE{\c&HFFFFFF&}
+Dialogue: 0,0:00:49.84,0:00:50.10,Default,,0,0,0,,{\c&H00FFFF&}VOLVER{\c&HFFFFFF&} A MORIR!
+Dialogue: 0,0:00:50.10,0:00:50.34,Default,,0,0,0,,VOLVER {\c&H00FFFF&}A{\c&HFFFFFF&} MORIR!
+Dialogue: 0,0:00:50.34,0:00:50.82,Default,,0,0,0,,VOLVER A {\c&H00FFFF&}MORIR!{\c&HFFFFFF&}
+Dialogue: 0,0:00:50.82,0:00:51.10,Default,,0,0,0,,{\c&H00FFFF&}¡ESTO{\c&HFFFFFF&} SE VA
+Dialogue: 0,0:00:51.10,0:00:51.24,Default,,0,0,0,,¡ESTO {\c&H00FFFF&}SE{\c&HFFFFFF&} VA
+Dialogue: 0,0:00:51.24,0:00:51.40,Default,,0,0,0,,¡ESTO SE {\c&H00FFFF&}VA{\c&HFFFFFF&}
+Dialogue: 0,0:00:51.40,0:00:51.48,Default,,0,0,0,,{\c&H00FFFF&}A{\c&HFFFFFF&} REPETIR!
+Dialogue: 0,0:00:51.42,0:00:52.12,Default,,0,0,0,,A {\c&H00FFFF&}REPETIR!{\c&HFFFFFF&}
+Dialogue: 0,0:00:52.12,0:00:52.40,Default,,0,0,0,,{\c&H00FFFF&}¡DIEZ{\c&HFFFFFF&} AÑOS DESPUÉS!
+Dialogue: 0,0:00:52.40,0:00:52.68,Default,,0,0,0,,¡DIEZ {\c&H00FFFF&}AÑOS{\c&HFFFFFF&} DESPUÉS!
+Dialogue: 0,0:00:52.68,0:00:53.16,Default,,0,0,0,,¡DIEZ AÑOS {\c&H00FFFF&}DESPUÉS!{\c&HFFFFFF&}
+Dialogue: 0,0:00:53.36,0:00:53.98,Default,,0,0,0,,{\c&H00FFFF&}¡NOOOO!{\c&HFFFFFF&}
+Dialogue: 1,0:00:00.00,0:00:56.60,Titulo,,0,0,0,,{\an5\pos(540,414)\fad(250,0)}Fernan regresa en GTA V\N😂😂

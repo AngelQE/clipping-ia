@@ -6,6 +6,8 @@ export interface TituloVideo {
   x: number // % del ancho: centro del título
   y: number // % del alto: centro del título
   tamano: number // píxeles en un video de 1080 de ancho (igual que en el backend)
+  fuente?: string | null // nombre de una fuente instalada; null = la misma que los subtítulos
+  fuente_recurso?: string | null // archivo de tu biblioteca de fuentes; si hay uno, manda sobre "fuente"
 }
 
 export interface MarcaAgua {
@@ -49,6 +51,7 @@ export interface Luz {
 
 export interface EstiloSub {
   fuente: string
+  fuente_recurso?: string | null // archivo de tu biblioteca de fuentes; si hay uno, manda sobre "fuente"
   tamano: number
   color_texto: string
   color_resaltado: string

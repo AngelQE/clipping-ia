@@ -24,6 +24,11 @@ def _es_imagen(cabecera: bytes) -> bool:
     )
 
 
+def _es_fuente(cabecera: bytes) -> bool:
+    """Comprueba los primeros bytes de un .ttf/.otf (TrueType, OpenType con CFF o colección)."""
+    return cabecera[:4] in (b"\x00\x01\x00\x00", b"OTTO", b"true", b"ttcf")
+
+
 @router.get("/api/recursos/{tipo}")
 def listar_recursos(tipo: str):
     return recursos.listar(_tipo(tipo))
@@ -53,6 +58,8 @@ async def subir_recurso(tipo: str, request: Request, nombre: str):
             raise HTTPException(422, "El archivo está vacío")
         if tipo == "marcas" and not _es_imagen(cabecera):
             raise HTTPException(422, "El archivo no parece una imagen PNG, JPG o WebP")
+        if tipo == "fuentes" and not _es_fuente(cabecera):
+            raise HTTPException(422, "El archivo no parece una fuente .ttf u .otf")
         os.replace(temporal, destino)
     except BaseException:
         try:
